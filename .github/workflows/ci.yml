@@ -71,7 +71,7 @@ jobs:
       - name: "gate: uber"
         run: clojure -T:build uber
 
-  # C29: una máquina limpia sigue el README (camino toolchain) y prueba el servidor.
+  # C29: una máquina limpia sigue docs/jugar-en-local.md (camino toolchain) y prueba el servidor.
   clean-clone:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -96,13 +96,13 @@ jobs:
       - name: pnpm (versión de packageManager)
         run: corepack enable
 
-      - name: README · instalar
+      - name: Guía local · instalar
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: README · compilar el cliente
+      - name: Guía local · compilar el cliente
         run: pnpm exec shadow-cljs release app
 
-      - name: README · arrancar el servidor
+      - name: Guía local · arrancar el servidor
         run: |
           clojure -M:run > server.log 2>&1 &
           for i in $(seq 1 120); do
@@ -115,7 +115,7 @@ jobs:
       - name: Humo (/health + eco por WebSocket)
         run: clojure -M:smoke http://127.0.0.1:3000
 
-  # C29: camino "solo Docker" del README, con usuario sin privilegios.
+  # C29: camino "solo Docker" de docs/jugar-en-local.md, con usuario sin privilegios.
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -124,10 +124,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: README · docker build
+      - name: Guía local · docker build
         run: docker build -t razti .
 
-      - name: README · docker run
+      - name: Guía local · docker run
         run: |
           docker run -d --name razti -p 127.0.0.1:3000:3000 razti
           for i in $(seq 1 90); do

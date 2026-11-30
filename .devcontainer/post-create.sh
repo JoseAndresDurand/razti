@@ -27,4 +27,4 @@ clojure -P -M:run
 clojure -P -T:build
 pnpm exec shadow-cljs compile test
 
-echo "Toolchain de RAZTI listo. Para jugar: pnpm exec shadow-cljs release app && clojure -M:run"
+echo "Toolchain de RAZTI listo. Para jugar por Internet: bash dev/play.sh"

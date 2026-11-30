@@ -155,8 +155,11 @@ Desde el brief. Construir cualquiera de estos requiere una **nueva versión del 
 | 2026-11-18 | **C30, camino WAN:** el enlace público sale de un Cloudflare Quick Tunnel que corre en el Codespace (o en una PC), no del reenvío de puertos de Codespaces: ese proxy reescribe `Origin`/`Host` y envía frames WebSocket sin máscara, que http-kit rechaza. Evidencia del checkpoint 1: WebSocket desde datos móviles por el túnel, eco ≈ 331 ms | Sprint actual (cambia el camino del brief, no su objetivo; se incorpora en el brief v1.2) | Líder (opción A) |
 | 2026-11-18 | S02 `[CERRADO]` (PR #5, `main@56fcb63`, CI completa en verde); M2 `[COMPLETADO]`, compuerta en `docs/milestones/M2-compuerta.md` a la espera del veredicto | Plan base | Líder |
 | 2026-11-18 | Veredicto de la compuerta M2: **Go** (5/5 métricas superan el umbral Go; `docs/milestones/M2-compuerta.md`). Se habilita el M3 | Plan base | Líder |
+| 2026-11-30 | README centrado en Codespaces (cualquiera lo lanza desde su cuenta y su cuota) y `dev/play.sh` (túnel + URL + servidor en un comando; Codespaces y equipo propio); los caminos local y Docker (C29) pasan a `docs/jugar-en-local.md`. Descartados por el líder: Tailscale Funnel y Oracle Cloud. Equipo propio como servidor permanente: post-MVP | Fuera de sprint (mantenimiento de C29/C30; sin cambio de reglas) | Líder |
 
 ## Backlog
+
+- **Post-MVP:** equipo propio como servidor permanente (decisión del líder 2026-11-30).
 
 - **Movimiento fluido (prioridad del S03, pedido del líder 2026-11-18):** interpolación de los demás jugadores y predicción del propio (C12); hoy el desplazamiento se ve celda por celda.
 - **Ajuste fino de la grilla** (D2): el trazado provisional es «pasable»; revisar con el overlay (G) en el S03.
