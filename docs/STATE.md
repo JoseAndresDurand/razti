@@ -1,8 +1,8 @@
 # Estado del Proyecto: razti
 - **Última actualización:** 2026-11-18
-- **Hito activo:** ninguno · `M2 [GO]` (2026-11-18); M3 `[EN ESPERA]` hasta `--iniciar S03`
+- **Hito activo:** ninguno · `M2 [GO]`; M3 `[EN ESPERA]` (01–04/12) y M4 `[EN ESPERA]` (05–08/12), brief v1.2
 - **Sprint en curso:** ninguno · `S02 [CERRADO]` (PR #5, `main@56fcb63`)
-- **Fase:** `Fase 2 cerrada (M2 Go) · preparación del S03`
+- **Fase:** `Replanteo con el brief v1.2 · preparación del S03`
 - **Perfil:** clojure-game
 
 ## Tareas completadas
@@ -61,4 +61,4 @@
 - [x] Borrador de la compuerta `docs/milestones/M2-compuerta.md` (veredicto pendiente).
 
 ## Siguiente paso inmediato
-- `/iterastack:itera-scope --iniciar S03` y `/iterastack:itera-tdd-unify --sprint S03` (prioridad: movimiento fluido).
+- `/iterastack:itera-scope --iniciar S03` y `/iterastack:itera-tdd-unify --sprint S03`.
