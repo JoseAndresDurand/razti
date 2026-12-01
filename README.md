@@ -97,18 +97,17 @@ Deja esa terminal abierta mientras juegan.
 ### 4. Juega
 
 1. Escribe tu nombre: de 1 a 12 letras, números, `_` o `-`, **sin tildes ni espacios**.
-2. Uno pulsa **Crear sala** y comparte el **código de 5 caracteres** que aparece.
-3. Los demás escriben su nombre y el código, y pulsan **Unirse** (máximo 4 jugadores).
-4. Quien creó la sala pulsa **Iniciar partida** (con 2 o más jugadores).
+2. Uno pulsa **Crear sala** y luego **Compartir enlace**: los demás abren ese enlace (ya trae el código de la sala), escriben su nombre y pulsan **Unirse**. También pueden escribir a mano el **código de 5 caracteres** (máximo 4 jugadores).
+3. Quien creó la sala pulsa **Iniciar partida** (con 2 o más jugadores).
 
-| Tecla | Acción |
-| :--- | :--- |
-| W A S D o flechas | Moverse |
-| Espacio | Colocar una bomba |
+| Computadora | Celular | Acción |
+| :--- | :--- | :--- |
+| W A S D o flechas (mantén pulsado para seguir avanzando) | Cruceta de la izquierda (puedes deslizar el dedo entre flechas) | Moverse |
+| Espacio | Botón 💣 de la derecha | Colocar una bomba |
 
 Gana el último jugador en pie. Quien creó la sala puede pulsar **Reiniciar** para otra partida.
 
-> Por ahora el juego se controla con teclado; en el celular necesitas un teclado Bluetooth.
+Solo ves lo que hay a tu alrededor (11 × 7 casillas); el resto del mapa queda bajo la niebla. Si te eliminan, sigues viendo la partida a través de otro jugador y puedes pulsar **Cambiar jugador**. En el celular, juega en horizontal.
 
 ### 5. Termina
 

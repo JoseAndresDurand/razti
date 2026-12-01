@@ -33,3 +33,8 @@
 (def max-sessions 2000)                  ; tope del almacén de sesiones (expulsa la más antigua)
 (def session-ttl-ms 7200000)             ; 2 h sin uso → la sesión caduca
 (def max-events-per-second-global 400)   ; tope global además del límite por uid (T16)
+
+;; Visión y fluidez (S03; brief v1.2 R19 aclarado, T23, T27)
+(def vision-rx 5)   ; rectángulo de 11×7 celdas, igual para todos
+(def vision-ry 3)
+(def move-ms 200)   ; = move-cooldown-ticks × tick-ms: duración de un paso interpolado

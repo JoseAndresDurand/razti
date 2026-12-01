@@ -171,7 +171,7 @@ razti/
 
 | # | Regla | Valor |
 |---|---|---|
-| R19 | Radio de visión | **4 celdas** (cuadrado de 9×9 centrado en el jugador), igual para todos los dispositivos. **Es exactamente lo que muestra la pantalla**: la cámara encuadra ese cuadrado y lo escala al tamaño de la pantalla (en el móvil ocupa la pantalla). Valor en `config.cljc`, ajustable tras las pruebas de juego |
+| R19 | Radio de visión | **Aclarado por el líder el 2026-11-30: rectángulo de 11×7** (5 celdas a cada lado en horizontal, 3 en vertical), igual para todos; la cámara lo encaja en la pantalla sin deformar y muestra el sobrante con niebla (terreno sin entidades). Redacción original: **4 celdas** (cuadrado de 9×9 centrado en el jugador), igual para todos los dispositivos. **Es exactamente lo que muestra la pantalla**: la cámara encuadra ese cuadrado y lo escala al tamaño de la pantalla (en el móvil ocupa la pantalla). Valor en `config.cljc`, ajustable tras las pruebas de juego |
 | R20 | Filtrado en el servidor | Cada jugador recibe solo los jugadores, bombas, blasts y reliquias reveladas dentro de su radio. La **grilla completa sí se envía**: conocer las rutas es parte de la estrategia |
 | R21 | Espectador | Un jugador eliminado recibe la vista de un jugador vivo (puede cambiar de jugador) hasta el final de la partida |
 | R22 | Fin de partida | Al terminar, todos ven el mapa completo con el resultado |

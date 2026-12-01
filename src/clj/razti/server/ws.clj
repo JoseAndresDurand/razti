@@ -142,6 +142,12 @@
               (loop/start-clock! system (:ok res))
               (broadcast-room! system (:ok res))))
 
+          ;; R21, T25: el eliminado pasa a observar al siguiente vivo.
+          :razti/spectate
+          (when-let [ra (rooms/room-atom-of st uid)]
+            (swap! ra engine/spectate-next uid)
+            (reply! ?reply-fn {:ok {}}))
+
           :razti/input
           (when-let [ra (rooms/room-atom-of st uid)]
             ;; El :player-id sale siempre de la sesión (T12), nunca del cliente.

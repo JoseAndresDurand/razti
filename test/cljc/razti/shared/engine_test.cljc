@@ -188,3 +188,28 @@
     (let [room (f/playing-room (f/mini-grid 5 5) {"p1" [1 1] "p2" [3 3]})
           after (step-with room (assoc (mv "p1" :down) :seq 7))]
       (is (= 7 (get-in after [:room/players "p1" :player/last-seq]))))))
+
+(deftest ^:S03 can-enter
+  (let [g (f/mini-grid 8 8 {[3 2] 2})]
+    (testing "Vacía sin bomba → sí; bloque o borde → no"
+      (is (engine/can-enter? g #{} false [2 2]))
+      (is (not (engine/can-enter? g #{} false [3 2])))
+      (is (not (engine/can-enter? g #{} false [0 2]))))
+    (testing "R9. Bomba: solo con pass-through"
+      (is (not (engine/can-enter? g #{[2 2]} false [2 2])))
+      (is (engine/can-enter? g #{[2 2]} true [2 2])))))
+
+(deftest ^:S03 spectate-next
+  (let [room (-> (f/playing-room (f/mini-grid 10 10) {"p1" [1 1] "p2" [3 3] "p3" [5 5]})
+                 (assoc-in [:room/players "p1" :player/alive?] false))
+        sp #(get-in % [:room/players "p1" :player/spectating])]
+    (testing "Vivo → sin cambio"
+      (is (= room (engine/spectate-next room "p2"))))
+    (testing "T25. Cicla entre vivos por join-order"
+      (let [r1 (engine/spectate-next room "p1")
+            r2 (engine/spectate-next r1 "p1")
+            r3 (engine/spectate-next r2 "p1")]
+        (is (= ["p2" "p3" "p2"] [(sp r1) (sp r2) (sp r3)]))))
+    (testing "Sin vivos → sin cambio"
+      (let [dead (update room :room/players update-vals #(assoc % :player/alive? false))]
+        (is (= dead (engine/spectate-next dead "p1")))))))

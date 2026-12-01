@@ -1,7 +1,8 @@
 (ns razti.server.loop
-  "Reloj de 20 Hz por sala y snapshots (TDD M2/S02 §4; núcleo T13, T14)."
+  "Reloj de 20 Hz por sala y snapshots por jugador (TDD M2/S02 §4, M3/S03 §4; núcleo T13, T14)."
   (:require [razti.shared.config :as config]
             [razti.shared.engine :as engine]
+            [razti.shared.vision :as vision]
             [razti.server.log :refer [log]]
             [razti.server.rooms :as rooms])
   (:import (java.util.concurrent Executors ScheduledExecutorService ThreadFactory TimeUnit)))
@@ -17,27 +18,13 @@
      (newThread [_ r]
        (doto (Thread. r "razti-tick") (.setDaemon true))))))
 
-(defn snapshot
-  "Pura. Estado para el cliente; la grilla solo si cambió su versión (C11, T14)."
-  [room last-grid-version]
-  (let [gv (:room/grid-version room)]
-    (cond-> {:tick (:room/tick room)
-             :status (:room/status room)
-             :winner (:room/winner room)
-             :grid-version gv
-             :players (into {}
-                            (map (fn [[id p]]
-                                   [id {:name (:player/name p)
-                                        :pos (:player/pos p)
-                                        :dir (:player/dir p)
-                                        :alive? (:player/alive? p)
-                                        :join-order (:player/join-order p)
-                                        :last-seq (:player/last-seq p)}]))
-                            (:room/players room))
-             :bombs (mapv (fn [b] {:pos (:bomb/pos b) :ticks-left (:bomb/ticks-left b)})
-                          (:room/bombs room))
-             :blasts (mapv (fn [b] {:cells (:blast/cells b)}) (:room/blasts room))}
-      (not= gv last-grid-version) (assoc :grid (:room/grid room)))))
+(defn broadcast-snapshots!
+  "R20: cada jugador conectado recibe solo su vista (vision/player-snapshot).
+  `room` es un único valor leído del átomo (QA-CONCURRENCY-RACE)."
+  [system room last-gv]
+  (let [send-fn (get-in system [:sente :send-fn])]
+    (doseq [uid (rooms/member-uids room)]
+      (send-fn uid [:razti/snapshot (vision/player-snapshot room uid last-gv)]))))
 
 (defn- tick!
   "Un tick de la sala. Si la sala ya no existe o no está en :playing, la tarea
@@ -49,9 +36,9 @@
     (if (or (nil? ra) (not= :playing (:room/status @ra)))
       (rooms/clear-clock-if! st code @self)
       (let [room (swap! ra engine/tick-game)
-            s (snapshot room @last-gv)]
+            gv @last-gv]
         (vreset! last-gv (:room/grid-version room))
-        (rooms/send-room! system room [:razti/snapshot s])
+        (broadcast-snapshots! system room gv)
         (when (= :finished (:room/status room))
           (rooms/send-room! system room [:razti/room (rooms/view room)]))))))
 

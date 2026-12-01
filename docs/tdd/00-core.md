@@ -9,11 +9,14 @@
 - **Fuente:** MVP Scope Brief v1.1 (aprobado 2026-11-17) vía `docs/01-SCOPE.md`.
 
 ### 1.2 Hito activo
-- **M2 · Vertical jugable en local** `[ACTIVO]` (20/11–24/11, iniciado el 18/11), sprint **S02** ★. (M1 `[GO]` el 2026-11-18.)
-- **Objetivo técnico:** servidor autoritativo (http-kit, Sente, reitit, salas, reloj de 20 Hz) y cliente básico jugable, validando primero el WebSocket por la red real (Codespaces).
-- **Métrica de la compuerta** (brief §9): esqueleto con `/health` y eco WS desde otra red; servidor sin warnings y solo en `127.0.0.1:3000`; `bots_test.clj` en verde; job de clon limpio en verde; partida manual con 4 pestañas hasta un ganador.
+- **M3 · Jugable en móvil y fluido** `[ACTIVO]` (01/12–04/12), sprint **S03** (★ en S04). M1 y M2 `[GO]` el 2026-11-18. Fuente: brief v1.2 (`docs/brief/`).
+- **Objetivo técnico:** movimiento fluido (predicción, reconciliación, interpolación), visión limitada filtrada en el servidor, controles táctiles; en el S04, mapa legible, reliquias y partida WAN con al menos un móvil.
+- **Métrica de la compuerta** (brief v1.2 §9): escenarios 8–15 en verde, prueba de filtrado R20, gates (incluido `e2e`) y partida WAN con 4 navegadores (≥ 1 móvil, ≥ 2 redes) hasta un ganador.
 
 ### 1.3 Frontera de alcance
+
+**M3 / S03 (activo) — SÍ:** `shared/{vision,predict}.cljc` nuevos; `engine` (`can-enter?`, `spectate-next`), `config`, `specs`; `server/{loop,ws}.clj`; `client/{camera,touch,prediction}.cljs` nuevos e `input`, `render`, `core` modificados; `index.html`, `style.css`, README (detalle en `M3.md`).
+**S03 — NO:** reliquias, semilla, mapa generado, HUD y e2e (S04); animaciones, sonido, cuenta regresiva, resultados y ayuda (M4); todo lo post-MVP del brief v1.2 §12.
 
 **M2 (activo) — SÍ:** `src/clj/razti/server/{core,ws,rooms,loop}.clj`; `src/cljs/razti/client/{core,ws,input,render}.cljs`; `resources/public/{index.html,css/style.css}`; pruebas `test/clj/razti/server/*`; `README.md`, `Dockerfile`, `.dockerignore`, `.devcontainer/`; jobs de CI de clon limpio y Docker; ajustes de `config.cljc`, `specs.cljc`, `deps.edn` y `build.clj` listados en `M2.md`.
 **M2 — NO:** predicción, reconciliación e interpolación (C12), HUD completo, Playwright/e2e, sprites de bomba y explosión (S03); todo lo de §12 del brief.
@@ -65,6 +68,15 @@ Solo las de `deps.edn` y `package.json` actuales (versiones exactas). **M2:** el
 - **T22 `uber` en el sandbox:** `-Djava.io.tmpdir=.cpcache` en el alias `:build` (actualizado 2026-11-18: `.cpcache` existe antes de arrancar la JVM; con `target/tmp` la JVM avisaba que no existía).
 - **SEC-03/SEC-04 (backlog del S01):** `ClientEvent` cerrado y `valid-client-event?` que nunca lanza.
 
+- **T23 Visión** (decisión del líder 2026-11-30, opción C): **rectángulo fijo de 11×7** centrado en el jugador, igual para todos (`|dx| ≤ config/vision-rx` 5 y `|dy| ≤ config/vision-ry` 3). El servidor filtra con él sin confiar en el cliente (R19, R20).
+- **T24 Blasts en el borde:** se envían solo sus celdas visibles; un blast sin celdas visibles no se envía.
+- **T25 Espectador:** por defecto observa al primer vivo por `:player/join-order`; `[:razti/spectate {}]` pasa al siguiente vivo (cíclico).
+- **T26 Repetición del movimiento:** con una dirección mantenida (tecla o cruceta), el cliente envía un `:move` cada `move-ms` (200 ms), no según la repetición del sistema; solo se predice el movimiento propio.
+- **T27 Interpolación:** lineal en `move-ms` entre la posición anterior y la nueva; un salto de más de 1 celda se dibuja sin transición.
+- **T28 Cámara:** canvas a toda la pantalla con `devicePixelRatio`; la escala encaja el rectángulo de 11×7 sin deformar; el sobrante muestra el terreno con velo de niebla y sin entidades; centro en la posición interpolada del jugador observado; fuera del mapa, `#14161A`; al terminar, mapa completo (R22); en vertical, aviso «Gira tu celular para ver mejor».
+- **T29 Controles táctiles:** visibles solo con `(pointer: coarse)`; cruceta de 4 botones de 64 px y botón de bomba de 88 px; Pointer Events con arrastre entre flechas; `touch-action: none` en la pantalla de juego.
+- **T30 Unirse por enlace:** `?sala=CODIGO` validado con la regex del código antes de rellenar el campo (`.value`); «Compartir enlace» usa `navigator.share` o, si no existe, el portapapeles.
+
 ### 1.6 Datos bloqueantes
 - **Trazado de `INITIAL-GRID`/`SPAWNS`:** lo propone Claude en el S01 y el líder lo aprueba (provisional) en el checkpoint 2 con `target/grid-preview.png`.
 - Conflicto #5 y colores de jugador: resueltos (3 salas, 5 min; colores T20 aprobados).
@@ -83,6 +95,12 @@ Solo las de `deps.edn` y `package.json` actuales (versiones exactas). **M2:** el
 | 2026-11-18 | Build S01: `empty-room?` cuenta jugadores conectados (con T7 los desconectados siguen en el mapa durante la partida). Trazado provisional de `INITIAL-GRID`/`SPAWNS` aprobado por el líder (D2) |
 | 2026-11-18 | TDD del S02 (`M2.md`): núcleo actualizado al M2; resoluciones T11–T22 y SEC-03/04 |
 | 2026-11-18 | El líder aprueba T11–T22 (incluidos los colores de T20) |
+| 2026-11-30 | TDD del S03 (`M3.md`): núcleo actualizado al M3 (brief v1.2); resoluciones T23–T30 |
+| 2026-11-30 | El líder aprueba T24–T30 |
+| 2026-11-30 | Build S03: T27 precisado, un salto de **2 o más** celdas se dibuja sin transición (umbral 1.5) para que un objetivo nuevo a mitad de un deslizamiento no salte; `loop/snapshot` pasa a `vision/player-snapshot` |
+| 2026-11-30 | Fix UX-05 (líder): controles a 0,55 con halo en los íconos en lugar de opacidad 0,8; UX-03 con reduced-motion |
+| 2026-11-30 | Checkpoint 1+2 (líder): T28 niebla suave (velo 40 %, borde difuminado de una celda, máscara en caché); al terminar, la cámara se queda 1,5 s y se aleja 1 s hasta el mapa completo, y luego aparece el resultado; los controles táctiles siguen al tipo de puntero sin recargar |
+| 2026-11-30 | El líder elige la opción C para la visión: rectángulo fijo de 11×7 para todos con bordes de niebla (T23, T28; brief v1.2 R19 aclarado) |
 | 2026-11-30 | Fuera de sprint: `dev/play.sh` (Cloudflare Quick Tunnel + servidor con `RAZTI_ALLOWED_ORIGINS` automático; cloudflared 2026.10.7 en `~/.local/bin`; logs en `target/play/`); README centrado en Codespaces; caminos local y Docker en `docs/jugar-en-local.md` (la CI los sigue); devcontainer con `onAutoForward: silent` |
 | 2026-11-18 | Post-merge S02: prueba inestable en la CI (`escenario-S02-3-eco`, según el orden aleatorio de kaocha). Causa: el cliente de pruebas para la JVM conectaba dentro del `ws-constructor` y el handshake podía llegar antes de que Sente registrara el socket (`own-socket?`), que lo descartaba. Corregido: conexión asíncrona en `test/clj/razti/server/ws_client.clj`. El cliente del navegador no se ve afectado |
 | 2026-11-18 | Auditoría S02 (QA + seguridad, sin P0/P1; 10 P2 reparados). Nuevos: `razti.server.sessions` (almacén de sesiones con TTL de 2 h y tope de 2000, purgado en el barrido; SEC-01); `config/max-events-per-second-global` 400 además de T16 y el límite aplicado antes de validar, con purga del limiter (SEC-02/03); el reloj se retira solo cuando su sala no existe o no está en `:playing` y `remove-room!` cancela el reloj que quita (QA-01/02); `join!` devuelve `:room-not-found` si la sala desaparece (QA-03); `stop!` espera al executor (QA-05); el cliente vuelve al lobby si `sync` no encuentra sala (QA-06) |
@@ -96,6 +114,8 @@ Solo las de `deps.edn` y `package.json` actuales (versiones exactas). **M2:** el
 
 ## §3 Tokens visuales
 **M2:** fondo `#14161A`, texto `#F2F2F2`, foco `#FFB000` (contorno 3 px); colores de jugador en T20 y `config/player-colors`; soft-block `#8B5A2B`/`#5C3A1A`; blast `#FFB000`/`#FFF2A8`. No aplica al M1 (sin UI). Constantes de geometría en `config.cljc`: canvas 800×800, celda 40 px, grilla 20×20. Los colores de jugador y del HUD se especifican en el S02 (ver §1.6).
+
+**§3.2 Pares de contraste (S03):** controles táctiles y ⛶ sobre el mapa: fondo `rgba(30,33,39,0.55)` (decisión del líder: semitransparente), borde `rgba(242,242,242,0.6)`, ícono `#F2F2F2` con halo `#000` (2/4/6 px). El halo garantiza el contraste del ícono también sobre zonas claras; verificación visual en un celular real (pendiente del S04 con e2e móvil).
 
 ## §6 Rendimiento
 - `tick-game` corre 20 veces por segundo por sala: complejidad O(jugadores + bombas × radio), sin validación Malli en el camino caliente (C9). Malli solo en la frontera (S02) y en pruebas.

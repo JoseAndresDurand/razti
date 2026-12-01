@@ -28,6 +28,13 @@
     (update room :room/inputs conj input)
     room))
 
+(defn can-enter?
+  "Pura y compartida por el motor y la predicción del cliente (S03): la celda
+  está vacía (0) y no tiene bomba, salvo que el jugador pueda atravesarla (R9)."
+  [grid bomb-cells pass-through? pos]
+  (and (grid/empty-cell? grid pos)
+       (or (not (contains? bomb-cells pos)) (boolean pass-through?))))
+
 (defn move-player
   "R2, R9, T1. El intento siempre orienta al jugador; solo un movimiento
   efectivo consume el cooldown."
@@ -38,9 +45,11 @@
           {:player/keys [pos cooldown]} (player room player-id)
           target (grid/step pos dir)
           bomb (bomb-at room target)
+          bomb-cells (into #{} (map :bomb/pos) (:room/bombs room))
           blocked? (or (pos? cooldown)
-                       (not (grid/empty-cell? (:room/grid room) target))
-                       (and bomb (not (contains? (:bomb/pass-through bomb) player-id))))]
+                       (not (can-enter? (:room/grid room) bomb-cells
+                                        (and bomb (contains? (:bomb/pass-through bomb) player-id))
+                                        target)))]
       (if blocked?
         room
         (-> room
@@ -53,6 +62,22 @@
                                (update % :bomb/pass-through disj player-id)
                                %)
                             bombs))))))))
+
+(defn spectate-next
+  "R21, T25: un jugador eliminado pasa a observar al siguiente vivo por
+  :player/join-order (cíclico). Vivo o sin vivos que observar: sin cambio."
+  [room player-id]
+  (let [p (player room player-id)
+        alive (->> (vals (:room/players room))
+                   (filter :player/alive?)
+                   (sort-by :player/join-order)
+                   (mapv :player/id))]
+    (if (or (nil? p) (:player/alive? p) (empty? alive))
+      room
+      (let [current (:player/spectating p)
+            idx (first (keep-indexed (fn [i id] (when (= id current) i)) alive))
+            next-id (if idx (nth alive (mod (inc idx) (count alive))) (first alive))]
+        (assoc-in room [:room/players player-id :player/spectating] next-id)))))
 
 (defn place-bomb
   "R3, R9, D8. Una bomba por jugador y una por celda."
