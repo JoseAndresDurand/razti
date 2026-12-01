@@ -29,7 +29,8 @@
    [:player/cooldown Ticks]
    [:player/last-seq Seq]
    [:player/join-order Counter]
-   [:player/connected? :boolean]])
+   [:player/connected? :boolean]
+   [:player/spectating {:optional true} [:maybe PlayerId]]])
 
 (def Bomb
   [:map
@@ -92,6 +93,7 @@
    [:razti/restart [:tuple [:= :razti/restart] [:map {:closed true}]]]
    [:razti/echo [:tuple [:= :razti/echo] [:map {:closed true} [:t Counter]]]]
    [:razti/sync [:tuple [:= :razti/sync] [:map {:closed true}]]]
+   [:razti/spectate [:tuple [:= :razti/spectate] [:map {:closed true}]]]
    [:razti/input [:tuple [:= :razti/input] [:map {:closed true}
                                             [:seq Seq]
                                             [:action [:enum :move :bomb]]

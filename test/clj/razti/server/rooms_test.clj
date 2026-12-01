@@ -3,6 +3,8 @@
             [razti.shared.config :as config]
             [razti.shared.engine :as engine]
             [razti.shared.lobby :as lobby]
+            [razti.shared.vision :as vision]
+            [razti.shared.fixtures :as f]
             [razti.server.loop :as loop]
             [razti.server.rooms :as rooms]
             [razti.server.ws :as ws]))
@@ -57,12 +59,12 @@
         room @(rooms/room-atom st code)
         gv (:room/grid-version room)]
     (testing "T14. Con la misma versión de grilla, el snapshot no la incluye"
-      (is (not (contains? (loop/snapshot room gv) :grid))))
+      (is (not (contains? (vision/player-snapshot room "u1" gv) :grid))))
     (testing "T14. Si la versión cambió, la incluye"
-      (is (= (:room/grid room) (:grid (loop/snapshot room (dec gv))))))
+      (is (= (:room/grid room) (:grid (vision/player-snapshot room "u1" (dec gv))))))
     (testing "Forma del snapshot"
-      (let [s (loop/snapshot room gv)]
-        (is (= #{:tick :status :winner :grid-version :players :bombs :blasts} (set (keys s))))
+      (let [s (vision/player-snapshot room "u1" gv)]
+        (is (= #{:tick :status :winner :grid-version :players :bombs :blasts :view} (set (keys s))))
         (is (= #{:name :pos :dir :alive? :join-order :last-seq} (set (keys (get-in s [:players "u1"])))))))))
 
 ;; ---------------------------------------------------------------------------
@@ -201,3 +203,40 @@
                         (range (inc config/max-events-per-second-global)))]
       (is (every? true? (butlast results)))
       (is (false? (last results))))))
+
+(deftest ^:S03 snapshots-por-jugador
+  (testing "R20. broadcast-snapshots!: cada uid recibe solo su vista"
+    (let [sent (atom [])
+          system {:sente {:send-fn (fn [uid ev] (swap! sent conj [uid ev]))}}
+          room (f/playing-room (f/mini-grid 16 16) {"p1" [2 2] "p2" [13 13]})]
+      (loop/broadcast-snapshots! system room -1)
+      (is (= 2 (count @sent)))
+      (is (= #{"p1" "p2"} (set (map first @sent))))
+      (let [by-uid (into {} (map (fn [[uid [id data]]] [uid [id data]])) @sent)
+            [id1 s1] (by-uid "p1")
+            [_ s2] (by-uid "p2")]
+        (is (= :razti/snapshot id1))
+        (is (= #{"p1"} (set (keys (:players s1)))))
+        (is (= #{"p2"} (set (keys (:players s2)))))))))
+
+(deftest ^:S03 spectate-por-el-router
+  (testing "R21. :razti/spectate de un eliminado cambia a quién observa"
+    (let [system (fake-system)
+          st (:rooms system)
+          code (:ok (dispatch! system "u1" [:razti/create-room {:name "J1"}]))
+          code (or (:code code) code)]
+      (dispatch! system "u2" [:razti/join-room {:code (rooms/code-of st "u1") :name "J2"}])
+      (dispatch! system "u3" [:razti/join-room {:code (rooms/code-of st "u1") :name "J3"}])
+      (dispatch! system "u1" [:razti/start-game {}])
+      (let [ra (rooms/room-atom-of st "u1")]
+        (is (some? code))
+        (testing "Vivo: no cambia"
+          (is (= {:ok {}} (dispatch! system "u1" [:razti/spectate {}])))
+          (is (nil? (get-in @ra [:room/players "u1" :player/spectating]))))
+        (swap! ra assoc-in [:room/players "u1" :player/alive?] false)
+        (dispatch! system "u1" [:razti/spectate {}])
+        (is (= "u2" (get-in @ra [:room/players "u1" :player/spectating])))
+        (dispatch! system "u1" [:razti/spectate {}])
+        (is (= "u3" (get-in @ra [:room/players "u1" :player/spectating])))
+        (dispatch! system "u1" [:razti/spectate {}])
+        (is (= "u2" (get-in @ra [:room/players "u1" :player/spectating])) "cíclico")))))

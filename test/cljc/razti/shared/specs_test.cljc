@@ -48,3 +48,7 @@
   (testing "SEC-04: entradas que no son eventos devuelven false sin lanzar"
     (doseq [bad [5 nil "x" {} [] [:razti/echo] [:razti/echo {:t 1} :extra] ["razti/echo" {:t 1}]]]
       (is (false? (specs/valid-client-event? bad)) (pr-str bad)))))
+
+(deftest ^:S03 evento-spectate
+  (is (specs/valid-client-event? [:razti/spectate {}]))
+  (is (not (specs/valid-client-event? [:razti/spectate {:target "u2"}]))))

@@ -1,6 +1,9 @@
 (ns razti.client.render
-  "Canvas 2D a 60 FPS con requestAnimationFrame (TDD M2/S02 §4; núcleo T20)."
-  (:require [razti.shared.config :as config]))
+  "Canvas 2D a 60 FPS con requestAnimationFrame (TDD M2/S02 §4, M3/S03 §4;
+  núcleo T20, T27, T28). El mundo se dibuja bajo la transformación de la cámara."
+  (:require [razti.client.camera :as camera]
+            [razti.client.prediction :as prediction]
+            [razti.shared.config :as config]))
 
 (def ^:private cell config/cell-px)
 (def ^:private dir->row {:down 0 :up 1 :right 2 :left 2})
@@ -79,17 +82,6 @@
 ;; ---------------------------------------------------------------------------
 ;; Capas
 
-(defonce ^:private motion (atom {})) ; uid → {:pos [x y] :moved-at ms}
-
-(defn- track-motion! [players now]
-  (swap! motion
-         (fn [m]
-           (reduce-kv (fn [acc id {:keys [pos]}]
-                        (if (= pos (get-in acc [id :pos]))
-                          acc
-                          (assoc acc id {:pos pos :moved-at now})))
-                      m players))))
-
 (defn- draw-soft-blocks [ctx grid]
   (doseq [y (range (count grid)) x (range (count (nth grid y)))
           :when (= 2 (get-in grid [y x]))]
@@ -126,13 +118,17 @@
       (set! (.-fillStyle ctx) "#FFF2A8")
       (.fillRect ctx (+ px 10) (+ py 10) (- cell 20) (- cell 20)))))
 
-(defn- draw-players [ctx players sheets now]
-  (doseq [[id {[x y] :pos :keys [dir alive? join-order name]}] players
+(defn- draw-players
+  "Jugadores en su posición interpolada (T27); la animación de paso dura lo
+  que dura el deslizamiento."
+  [ctx players sheets now]
+  (doseq [[id {:keys [alive? join-order name] :as p}] players
+          :let [[x y] (prediction/display-pos id now)]
           :when (and alive? x)]
     (let [px (* x cell) py (* y cell)
           sheet (nth sheets (mod join-order (count sheets)) nil)
-          moved-at (get-in @motion [id :moved-at] 0)
-          frame (if (< (- now moved-at) 200) (inc (mod (js/Math.floor (/ now 150)) 2)) 0)
+          frame (if (prediction/moving? id now) (inc (mod (js/Math.floor (/ now 150)) 2)) 0)
+          dir (prediction/display-dir id (:dir p))
           row (dir->row dir 0)]
       (when sheet
         (if (= dir :left)
@@ -169,22 +165,55 @@
     (.lineTo ctx config/canvas-px (+ 0.5 (* i cell)))
     (.stroke ctx)))
 
+(defonce ^:private cam (atom {:last nil :end nil})) ; última vista en juego; {:t0 :from} al terminar
+
+(defn- reduced-motion?
+  "UX-03: el usuario pidió reducir el movimiento (prefers-reduced-motion)."
+  []
+  (boolean (and (exists? js/matchMedia)
+                (.-matches (js/matchMedia "(prefers-reduced-motion: reduce)")))))
+
+(defn- camera-tf
+  "Transformación del cuadro y opacidad de la niebla. Al terminar: pausa en la
+  última vista y alejamiento suave hasta el mapa completo (R22). Con
+  prefers-reduced-motion, tras la pausa salta al mapa completo sin zoom."
+  [size snapshot now]
+  (let [view (:view snapshot)
+        rx (or (:rx view) config/vision-rx)
+        ry (or (:ry view) config/vision-ry)]
+    (if (= :finished (:status snapshot))
+      (let [full (camera/transform size nil rx ry)
+            {:keys [end]} (swap! cam (fn [c] (if (:end c) c (assoc c :end {:t0 now :from (:last c)}))))
+            from (:from end)]
+        (if from
+          (let [p (camera/end-progress (- now (:t0 end)))
+                p (if (and (pos? p) (reduced-motion?)) 1 p)]
+            [(camera/lerp-tf (camera/transform size (:center from) rx ry) full p) (- 1 p)])
+          [full 0]))
+      (let [center (when-let [c (:center view)]
+                     (or (prediction/display-pos (or (:spectating view) (prediction/me)) now) c))]
+        (swap! cam assoc :last (when center {:center center}) :end nil)
+        [(camera/transform size center rx ry) 1]))))
+
 (defn draw!
-  "Dibuja el estado actual: mapa → soft-blocks → bombas → blasts → jugadores → overlay."
-  [ctx {:keys [snapshot grid debug-grid?]} now]
-  (set! (.-imageSmoothingEnabled ctx) false)
-  (let [{:keys [map sheets]} @assets]
-    (if map
-      (.drawImage ctx map 0 0 config/canvas-px config/canvas-px)
-      (do (set! (.-fillStyle ctx) "#14161A")
-          (.fillRect ctx 0 0 config/canvas-px config/canvas-px)))
+  "Fondo → (cámara) mapa → soft-blocks → bombas → blasts → jugadores → overlay → niebla."
+  [ctx size {:keys [snapshot grid debug-grid?]} now]
+  (let [[w h] size
+        {:keys [map sheets]} @assets
+        [tf fog] (camera-tf size snapshot now)]
+    (.setTransform ctx 1 0 0 1 0 0)
+    (set! (.-fillStyle ctx) "#14161A")
+    (.fillRect ctx 0 0 w h)
+    (camera/apply! ctx tf)
+    (set! (.-imageSmoothingEnabled ctx) false)
+    (when map (.drawImage ctx map 0 0 config/canvas-px config/canvas-px))
     (when grid (draw-soft-blocks ctx grid))
     (when snapshot
-      (track-motion! (:players snapshot) now)
       (draw-bombs ctx (:bombs snapshot) now)
       (draw-blasts ctx (:blasts snapshot))
       (draw-players ctx (:players snapshot) (or sheets []) now))
-    (when (and debug-grid? grid) (draw-grid-overlay ctx grid))))
+    (when (and debug-grid? grid) (draw-grid-overlay ctx grid))
+    (camera/draw-fog! ctx size tf fog)))
 
 (defn start!
   "Bucle de requestAnimationFrame; dibuja solo en la pantalla de juego."
@@ -192,6 +221,6 @@
   (let [ctx (.getContext canvas "2d")]
     (letfn [(frame [now]
               (when (= :game (:screen @app))
-                (draw! ctx @app now))
+                (draw! ctx (camera/fit! canvas) @app now))
               (js/requestAnimationFrame frame))]
       (js/requestAnimationFrame frame))))

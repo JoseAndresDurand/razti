@@ -5,6 +5,18 @@
   --focus: #FFB000;
   --surface: #1E2127;
   --border: #3A3F47;
+  /* UX-04: alto de la barra de estado en rem (1 línea); el juego se ata a esta variable. */
+  --status-h: calc(0.875rem * 1.25 + 17px);
+  /* UX-05 (decisión del líder): fondo semitransparente 0,55; el contraste de los íconos
+     lo da el halo oscuro (text-shadow), no la opacidad del botón. */
+  --overlay-bg: rgba(30, 33, 39, 0.55);
+  --glyph-halo: 0 0 2px #000, 0 0 4px #000, 0 0 6px rgba(0, 0, 0, 0.8);
+  --overlay-border: rgba(242, 242, 242, 0.6);
+}
+
+/* UX-04: en pantallas angostas el mensaje de estado puede ocupar dos líneas. */
+@media (max-width: 600px) {
+  :root { --status-h: calc(0.875rem * 2.5 + 17px); }
 }
 
 * { box-sizing: border-box; }
@@ -62,13 +74,116 @@ input:focus-visible, button:focus-visible, canvas:focus-visible {
 #room-players li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
 .swatch { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
 
-#game { position: relative; }
+/* S03, T28: el juego ocupa la pantalla; la barra de estado queda abajo. */
+#game {
+  position: fixed;
+  inset: 0 0 var(--status-h) 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 #game-canvas {
   display: block;
-  max-width: 100%;
-  height: auto;
+  width: 100%;
+  height: 100%;
   image-rendering: pixelated;
+}
+
+/* UX-01: reserva 60 px a cada lado para #fullscreen y envuelve en lugar de desbordar. */
+#spectator {
+  position: absolute;
+  top: 8px;
+  left: 60px;
+  right: 60px;
+  width: fit-content;
+  max-width: calc(100% - 2 * 60px);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 12px;
+  text-align: center;
+  padding: 6px 8px 6px 14px;
+  border-radius: 8px;
+  background: rgba(20, 22, 26, 0.85);
   border: 1px solid var(--border);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#fullscreen {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+  background: var(--overlay-bg);
+  border: 2px solid var(--overlay-border);
+  text-shadow: var(--glyph-halo);
+}
+
+#rotate-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(20, 22, 26, 0.9);
+  font-weight: 600;
+}
+
+#notice { min-height: 1.5em; }
+
+/* T29: controles táctiles, solo con puntero grueso (body.touch). */
+#touch-controls { display: none; }
+body.touch #touch-controls {
+  display: block;
+  position: absolute;
+  inset: auto 0 16px 0;
+  pointer-events: none;
+}
+#dpad {
+  position: absolute;
+  left: 16px;
+  bottom: 0;
+  width: 192px;
+  height: 192px;
+  display: grid;
+  grid-template-columns: 64px 64px 64px;
+  grid-template-rows: 64px 64px 64px;
+  grid-template-areas: ". up ." "left . right" ". down .";
+  pointer-events: auto;
+  touch-action: none;
+}
+#dpad button, #bomb-button {
+  min-height: 0;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 1.5rem;
+  background: var(--overlay-bg);
+  border: 2px solid var(--overlay-border);
+  text-shadow: var(--glyph-halo);
+  touch-action: none;
+}
+#dpad [data-dir="up"] { grid-area: up; }
+#dpad [data-dir="left"] { grid-area: left; }
+#dpad [data-dir="right"] { grid-area: right; }
+#dpad [data-dir="down"] { grid-area: down; }
+#bomb-button {
+  position: absolute;
+  right: 24px;
+  bottom: 40px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  font-size: 2.25rem;
+  pointer-events: auto;
 }
 
 #result {
@@ -92,4 +207,6 @@ input:focus-visible, button:focus-visible, canvas:focus-visible {
   background: var(--surface);
   border-top: 1px solid var(--border);
   font-size: 0.875rem;
+  min-height: var(--status-h);
+  line-height: 1.25;
 }

@@ -25,12 +25,29 @@
     <section id="room" aria-labelledby="room-title" hidden>
       <h2 id="room-title">Sala <span id="room-code"></span></h2>
       <ul id="room-players"></ul>
+      <button id="share-link" type="button">Compartir enlace</button>
+      <p id="notice" role="status"></p>
       <button id="start-game" type="button" hidden>Iniciar partida</button>
       <button id="leave-room" type="button">Salir</button>
     </section>
 
     <section id="game" aria-label="Partida" hidden>
       <canvas id="game-canvas" width="800" height="800"></canvas>
+      <div id="spectator" hidden>
+        <span id="spectator-text" role="status"></span>
+        <button id="spectate-next" type="button">Cambiar jugador</button>
+      </div>
+      <button id="fullscreen" type="button" aria-label="Pantalla completa" aria-pressed="false" hidden>⛶</button>
+      <p id="rotate-hint" role="status" hidden>Gira tu celular para ver mejor</p>
+      <div id="touch-controls">
+        <div id="dpad">
+          <button type="button" data-dir="up" aria-label="Arriba">▲</button>
+          <button type="button" data-dir="left" aria-label="Izquierda">◀</button>
+          <button type="button" data-dir="right" aria-label="Derecha">▶</button>
+          <button type="button" data-dir="down" aria-label="Abajo">▼</button>
+        </div>
+        <button id="bomb-button" type="button" aria-label="Bomba">💣</button>
+      </div>
       <div id="result" hidden>
         <p id="result-text"></p>
         <button id="restart" type="button" hidden>Reiniciar</button>

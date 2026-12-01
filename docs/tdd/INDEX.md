@@ -25,4 +25,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | M1 · Motor isomórfico | S01 | config, campus, grid, specs, engine, lobby; BDD 1–7; test del mapa; `dev/assets.clj` + vista previa; CI | `[HECHO]` | `M1.md` |
 | M2 · Vertical jugable en local | S02 | Esqueleto WAN, servidor, cliente básico, bots, README, Dockerfile, clon limpio | `[HECHO]` | `M2.md` |
-| M3 · Netcode y WAN | S03 | Predicción, HUD, e2e, build/uber, Docker sin root, partida WAN | `[POR ESPECIFICAR]` | `M3.md` (no creado) |
+| M3 · Jugable en móvil y fluido | S03 | Movimiento fluido (predicción e interpolación), visión filtrada en el servidor, cámara, espectador, controles táctiles, unirse por enlace | `[EN CURSO]` | `M3.md` |
+| M3 · Jugable en móvil y fluido | S04 ★ | Mapa con corredores generados, reliquias con semilla, HUD, e2e escritorio + móvil, partida WAN | `[POR ESPECIFICAR]` | `M3.md` |
+| M4 · Experiencia | S05 | Animaciones, sonido sintetizado, cuenta regresiva, avisos, resultados, ayuda | `[POR ESPECIFICAR]` | `M4.md` (no creado) |
+| M4 · Experiencia | S06 ★ | Auditoría completa, Claude Security, P3 de seguridad, FPS, cierre del MVP | `[POR ESPECIFICAR]` | `M4.md` (no creado) |

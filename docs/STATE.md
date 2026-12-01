@@ -1,8 +1,8 @@
 # Estado del Proyecto: razti
 - **Última actualización:** 2026-11-18
-- **Hito activo:** ninguno · `M2 [GO]`; M3 `[EN ESPERA]` (01–04/12) y M4 `[EN ESPERA]` (05–08/12), brief v1.2
-- **Sprint en curso:** ninguno · `S02 [CERRADO]` (PR #5, `main@56fcb63`)
-- **Fase:** `Replanteo con el brief v1.2 · preparación del S03`
+- **Hito activo:** `M3 [ACTIVO]: Jugable en móvil y fluido` (01–04/12)
+- **Sprint en curso:** `S03 [ACTIVO]` (01–02/12) · rama `sprint/S03-movil-fluido`
+- **Fase:** `Fase 3 - S03 · construcción`
 - **Perfil:** clojure-game
 
 ## Tareas completadas
@@ -60,5 +60,16 @@
 - [x] Retro (`docs/retro/S02.md`) y propuesta a `knowledge/` aprobada y escrita.
 - [x] Borrador de la compuerta `docs/milestones/M2-compuerta.md` (veredicto pendiente).
 
+## Progreso del build S03
+- [x] Pasos 1–3: `config` (visión 11×7, `move-ms`), `engine/can-enter?` y `spectate-next`, `vision.cljc` (snapshot filtrado R19–R22), `specs` (`:razti/spectate`), `loop/broadcast-snapshots!`, `:razti/spectate` en `ws.clj`; escenarios 13 y 14, R22, T24, prueba R20 por jugador.
+- [x] Pasos 4–8: `camera.cljs`, `render.cljs`, `predict.cljc` + `prediction.cljs`, `input.cljs` (dirección mantenida cada 200 ms), `touch.cljs` (cruceta, bomba, pantalla completa), unirse por enlace y «Compartir enlace», `index.html`, `style.css`, README.
+- [x] Checkpoint 1+2 (líder): ajustes aplicados (controles en vivo, niebla suave, transición de fin de partida).
+- [x] Checkpoint 3 (líder, 2026-11-30): partida por el túnel con el celular; eco 403 ms (móvil) y 389 ms (escritorio); experiencia aprobada. Añadida la pantalla completa (cambio de alcance registrado).
+- [x] Gates en el sandbox: `test` (64 pruebas, 555 aserciones), `test-cljs` (44/227), `lint` y `format` en verde.
+- [x] Gates `test-cljs-build` (0 warnings), `build` (release, 0 warnings) y `uber` (`target/razti.jar`) en verde, corridos por el líder fuera del sandbox (2026-11-30 22:34).
+
+- [x] Auditoría S03 (`docs/audits/S03-2026-11-30-{qa,sec,ux}.md`): 0 P0/P1, 0 de seguridad; 5 P2 de UX reparados (UX-05 con el ajuste del líder: fondo 0,55 + halo); 7 P3 al backlog. Revisión en vivo con Playwright MCP no disponible en la sesión.
+- [x] Ship (2026-11-30T23:56:51-05:00): los 7 gates en verde; sin secretos (gitleaks no instalado: revisión mínima con grep, 0 coincidencias). **Listo para PR.**
+
 ## Siguiente paso inmediato
-- `/iterastack:itera-scope --iniciar S03` y `/iterastack:itera-tdd-unify --sprint S03`.
+- Líder: commit, push de `sprint/S03-movil-fluido`, PR a `main` y merge. Después `/iterastack:itera-retro`. Siguiente sprint: S04 ★ (`/iterastack:itera-scope --iniciar S04`).

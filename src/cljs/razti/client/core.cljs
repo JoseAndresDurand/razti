@@ -1,8 +1,11 @@
 (ns razti.client.core
   "Entrada del cliente: estado, vistas (lobby / sala / juego / resultado) y
   acciones (TDD M2/S02 §4). Textos con textContent, nunca innerHTML."
-  (:require [razti.client.input :as input]
+  (:require [razti.client.camera :as camera]
+            [razti.client.input :as input]
+            [razti.client.prediction :as prediction]
             [razti.client.render :as render]
+            [razti.client.touch :as touch]
             [razti.client.ws :as ws]
             [razti.shared.config :as config]))
 
@@ -12,6 +15,9 @@
                     :snapshot nil
                     :grid nil
                     :error nil
+                    :notice nil
+                    :rotate-hinted? false
+                    :result-ready? false
                     :debug-grid? false}))
 
 (def ^:private error-messages
@@ -36,11 +42,19 @@
     (str "Conexión: " (if (= type :ws) "WebSocket" "Ajax (sin WebSocket)")
          (when echo-ms (str " · eco " echo-ms " ms")))))
 
+;; UX-02: render! corre en cada snapshot (20 Hz); solo se toca el DOM si el
+;; valor cambia, para que las regiones vivas (role="status") no se reanuncien.
 (defn- show! [id visible?]
-  (set! (.-hidden (el id)) (not visible?)))
+  (let [e (el id)
+        hidden? (not visible?)]
+    (when (not= hidden? (.-hidden e))
+      (set! (.-hidden e) hidden?))))
 
 (defn- text! [id s]
-  (set! (.-textContent (el id)) (or s "")))
+  (let [e (el id)
+        v (or s "")]
+    (when (not= v (.-textContent e))
+      (set! (.-textContent e) v))))
 
 ;; ---------------------------------------------------------------------------
 ;; Vistas
@@ -63,9 +77,28 @@
     "Empate"
     (str "Ganó " (some #(when (= winner (:id %)) (:name %)) players))))
 
-(defn- render! [{:keys [screen conn room error]}]
+(defn- spectator-text
+  "R21: barra del eliminado; nil si no aplica."
+  [snapshot me]
+  (when (and (= :playing (:status snapshot))
+             (false? (get-in snapshot [:players me :alive?])))
+    (let [target (get-in snapshot [:view :spectating])]
+      (str "Eliminado · observando a " (get-in snapshot [:players target :name] "…")))))
+
+(defn- portrait? [] (> js/window.innerHeight js/window.innerWidth))
+
+(defn- render! [{:keys [screen conn room error snapshot notice rotate-hinted? result-ready?]}]
   (let [me (ws/my-uid)
-        owner? (and room (= me (:owner room)))]
+        owner? (and room (= me (:owner room)))
+        spec (when (= screen :game) (spectator-text snapshot me))]
+    (show! "spectator" (some? spec))
+    (when spec (text! "spectator-text" spec))
+    (text! "notice" notice)
+    ;; T28: en vertical se sugiere girar el celular, una vez.
+    (when (and (= screen :game) (not rotate-hinted?) (portrait?))
+      (js/setTimeout #(swap! app assoc :rotate-hinted? true) 0)
+      (show! "rotate-hint" true)
+      (js/setTimeout #(show! "rotate-hint" false) 4000))
     (show! "lobby" (= screen :lobby))
     (show! "room" (= screen :room))
     (show! "game" (= screen :game))
@@ -77,7 +110,7 @@
       (show! "start-game" (and owner?
                                (= :waiting (:status room))
                                (>= (count (:players room)) config/min-players-to-start)))
-      (let [finished? (= :finished (:status room))]
+      (let [finished? (and (= :finished (:status room)) result-ready?)]
         (show! "result" finished?)
         (when finished?
           (text! "result-text" (winner-text room)))
@@ -91,13 +124,21 @@
 
 (defn- on-push [[id data]]
   (case id
-    :razti/room (swap! app assoc
-                       :room data
-                       :screen (screen-for (:status data))
-                       :error nil)
-    :razti/snapshot (swap! app (fn [s]
-                                 (cond-> (assoc s :snapshot data)
-                                   (:grid data) (assoc :grid (:grid data)))))
+    :razti/room (do (when (not= :playing (:status data)) (prediction/reset-all!))
+                    ;; El cartel de resultado espera a que la cámara termine de alejarse.
+                    (if (= :finished (:status data))
+                      (when-not (= :finished (get-in @app [:room :status]))
+                        (js/setTimeout #(swap! app assoc :result-ready? true)
+                                       (+ camera/end-hold-ms camera/end-zoom-ms)))
+                      (swap! app assoc :result-ready? false))
+                    (swap! app assoc
+                           :room data
+                           :screen (screen-for (:status data))
+                           :error nil))
+    :razti/snapshot (let [s (swap! app (fn [s]
+                                         (cond-> (assoc s :snapshot data)
+                                           (:grid data) (assoc :grid (:grid data)))))]
+                      (prediction/on-snapshot! data (:grid s) (ws/my-uid) (js/performance.now)))
     :razti/error (let [reason (:reason data)]
                    (swap! app (fn [s]
                                 (cond-> (assoc s :error (get error-messages reason generic-error))
@@ -141,6 +182,7 @@
             (fn [_] (swap! app assoc :screen :lobby :room nil :snapshot nil :grid nil :error nil))))
 
 (defn- sync! []
+  (prediction/reset-all!)
   (ws/send! [:razti/sync {}] 5000
             (fn [reply]
               (when (:ok reply)
@@ -149,6 +191,27 @@
                   ;; QA-06: el servidor ya no nos tiene en una sala → volver al lobby.
                   (when (not= :lobby (:screen @app))
                     (swap! app assoc :screen :lobby :room nil :snapshot nil :grid nil)))))))
+
+(def ^:private code-re #"[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{5}")
+
+(defn- join-from-link!
+  "C52, T30: ?sala=CODIGO validado antes de rellenar el campo (con .value)."
+  []
+  (let [raw (.get (js/URLSearchParams. js/location.search) "sala")
+        code (some-> raw .toUpperCase)]
+    (when (and code (re-matches code-re code))
+      (set! (.-value (el "code")) code)
+      (.focus (el "name")))))
+
+(defn- share-link! []
+  (when-let [code (get-in @app [:room :code])]
+    (let [url (str js/location.origin "/?sala=" code)]
+      (if (.-share js/navigator)
+        (-> (.share js/navigator #js {:title "RAZTI" :url url})
+            (.catch (fn [_] nil)))
+        (-> (.writeText js/navigator.clipboard url)
+            (.then #(swap! app assoc :notice "Enlace copiado"))
+            (.catch #(swap! app assoc :notice url)))))))
 
 (defn- on-click! [id f]
   (.addEventListener (el id) "click" (fn [e] (.preventDefault e) (f))))
@@ -160,9 +223,13 @@
   (on-click! "leave-room" leave-room!)
   (on-click! "leave-game" leave-room!)
   (on-click! "restart" #(request! [:razti/restart {}] (fn [_] nil)))
+  (on-click! "spectate-next" #(ws/send! [:razti/spectate {}]))
+  (on-click! "share-link" share-link!)
+  (join-from-link!)
   (add-watch app ::render (fn [_ _ _ s] (render! s)))
   (render! @app)
   (render/load-assets!)
   (render/start! app (el "game-canvas"))
   (input/install! app)
+  (touch/install!)
   (ws/connect! app on-push sync!))
