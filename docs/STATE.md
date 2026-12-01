@@ -1,8 +1,8 @@
 # Estado del Proyecto: razti
 - **Última actualización:** 2026-11-18
 - **Hito activo:** `M3 [ACTIVO]: Jugable en móvil y fluido` (01–04/12)
-- **Sprint en curso:** `S03 [ACTIVO]` (01–02/12) · rama `sprint/S03-movil-fluido`
-- **Fase:** `Fase 3 - S03 · construcción`
+- **Sprint en curso:** ninguno · último cerrado `S03 [CERRADO]` (PR #10, `41a79f4`); siguiente `S04 ★` (03–04/12)
+- **Fase:** `Fase 3 - S03 cerrado · pendiente iniciar S04`
 - **Perfil:** clojure-game
 
 ## Tareas completadas
@@ -71,5 +71,8 @@
 - [x] Auditoría S03 (`docs/audits/S03-2026-11-30-{qa,sec,ux}.md`): 0 P0/P1, 0 de seguridad; 5 P2 de UX reparados (UX-05 con el ajuste del líder: fondo 0,55 + halo); 7 P3 al backlog. Revisión en vivo con Playwright MCP no disponible en la sesión.
 - [x] Ship (2026-11-30T23:56:51-05:00): los 7 gates en verde; sin secretos (gitleaks no instalado: revisión mínima con grep, 0 coincidencias). **Listo para PR.**
 
+- [x] PR #10 integrado en `main` (`41a79f4`). Retro en `docs/retro/S03.md`; propuesta a `knowledge/` aprobada y escrita (2026-12-01).
+
 ## Siguiente paso inmediato
-- Líder: commit, push de `sprint/S03-movil-fluido`, PR a `main` y merge. Después `/iterastack:itera-retro`. Siguiente sprint: S04 ★ (`/iterastack:itera-scope --iniciar S04`).
+- `/iterastack:itera-scope --iniciar S04` (★ M3: mapa desde la grilla, reliquias, HUD, e2e, partida WAN). Acciones de la retro para el S04: matriz de contraste §3.2 del juego, P3 de backlog del HUD, e2e móvil a 375 px con movimiento reducido y 3 jugadores.
+- Pendientes del líder: correo personal en `docs/brief/` (repo público); instalar gitleaks; commit del playbook (`knowledge/`).
