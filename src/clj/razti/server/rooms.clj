@@ -189,9 +189,19 @@
       (if (:room res) {:ok code} res))
     {:error :not-in-room}))
 
-(defn start! [state uid now-ms] (owner-action! state uid lobby/start-game now-ms))
+(defn new-seed
+  "C49, T31: semilla de la partida, fuera de la función pura y antes del swap!
+  (QA-CONCURRENCY-RACE). Nunca se envía al cliente."
+  []
+  (inc (.nextInt rng (int 2147483645))))
 
-(defn restart! [state uid now-ms] (owner-action! state uid lobby/restart now-ms))
+(defn start! [state uid now-ms]
+  (let [seed (new-seed)]
+    (owner-action! state uid #(lobby/start-game %1 %2 seed) now-ms)))
+
+(defn restart! [state uid now-ms]
+  (let [seed (new-seed)]
+    (owner-action! state uid #(lobby/restart %1 %2 seed) now-ms)))
 
 (defn sweep!
   "T15: elimina salas sin conectados o con room-idle-ms sin actividad.

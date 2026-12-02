@@ -24,7 +24,9 @@
 (defn- now-ms []
   (js/Math.round (js/performance.now)))
 
-(defn- echo! [app]
+(defn echo!
+  "T21, T35: mide el eco; core lo repite cada 5 s mientras haya conexión."
+  [app]
   (let [t (now-ms)]
     (send! [:razti/echo {:t t}] 5000
            (fn [reply]

@@ -205,11 +205,16 @@
         sp #(get-in % [:room/players "p1" :player/spectating])]
     (testing "Vivo → sin cambio"
       (is (= room (engine/spectate-next room "p2"))))
-    (testing "T25. Cicla entre vivos por join-order"
+    (testing "T25. Cicla entre vivos por join-order; el primer cambio deja al observado por defecto (p2)"
       (let [r1 (engine/spectate-next room "p1")
             r2 (engine/spectate-next r1 "p1")
             r3 (engine/spectate-next r2 "p1")]
-        (is (= ["p2" "p3" "p2"] [(sp r1) (sp r2) (sp r3)]))))
+        (is (= ["p3" "p2" "p3"] [(sp r1) (sp r2) (sp r3)]))))
+    (testing "Si el observado murió, el siguiente se cuenta desde el primer vivo"
+      (let [r (-> room
+                  (assoc-in [:room/players "p1" :player/spectating] "p4")
+                  (engine/spectate-next "p1"))]
+        (is (= "p3" (sp r)))))
     (testing "Sin vivos → sin cambio"
       (let [dead (update room :room/players update-vals #(assoc % :player/alive? false))]
         (is (= dead (engine/spectate-next dead "p1")))))))

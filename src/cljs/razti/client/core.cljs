@@ -2,6 +2,7 @@
   "Entrada del cliente: estado, vistas (lobby / sala / juego / resultado) y
   acciones (TDD M2/S02 §4). Textos con textContent, nunca innerHTML."
   (:require [razti.client.camera :as camera]
+            [razti.client.hud :as hud]
             [razti.client.input :as input]
             [razti.client.prediction :as prediction]
             [razti.client.render :as render]
@@ -16,7 +17,6 @@
                     :grid nil
                     :error nil
                     :notice nil
-                    :rotate-hinted? false
                     :result-ready? false
                     :debug-grid? false}))
 
@@ -87,18 +87,32 @@
 
 (defn- portrait? [] (> js/window.innerHeight js/window.innerWidth))
 
-(defn- render! [{:keys [screen conn room error snapshot notice rotate-hinted? result-ready?]}]
+(def ^:private rotate-text "Gira tu celular para ver mejor")
+
+(defonce ^:private rotate-timer (atom nil))
+
+(defn- rotate-hint!
+  "T28, UX-08: en vertical se sugiere girar el celular una vez. El aviso empieza
+  vacío; recibe el texto al mostrarse y se oculta con un solo setTimeout."
+  [screen]
+  (when (and (= screen :game) (nil? @rotate-timer) (portrait?))
+    (text! "rotate-hint" rotate-text)
+    (show! "rotate-hint" true)
+    (reset! rotate-timer
+            (js/setTimeout (fn []
+                             (show! "rotate-hint" false)
+                             (text! "rotate-hint" ""))
+                           4000))))
+
+(defn- render! [{:keys [screen conn room error snapshot notice result-ready?] :as state}]
   (let [me (ws/my-uid)
         owner? (and room (= me (:owner room)))
         spec (when (= screen :game) (spectator-text snapshot me))]
     (show! "spectator" (some? spec))
     (when spec (text! "spectator-text" spec))
     (text! "notice" notice)
-    ;; T28: en vertical se sugiere girar el celular, una vez.
-    (when (and (= screen :game) (not rotate-hinted?) (portrait?))
-      (js/setTimeout #(swap! app assoc :rotate-hinted? true) 0)
-      (show! "rotate-hint" true)
-      (js/setTimeout #(show! "rotate-hint" false) 4000))
+    (rotate-hint! screen)
+    (hud/render! (hud/view state me))
     (show! "lobby" (= screen :lobby))
     (show! "room" (= screen :room))
     (show! "game" (= screen :game))
@@ -129,7 +143,7 @@
                     (if (= :finished (:status data))
                       (when-not (= :finished (get-in @app [:room :status]))
                         (js/setTimeout #(swap! app assoc :result-ready? true)
-                                       (+ camera/end-hold-ms camera/end-zoom-ms)))
+                                       (camera/result-delay-ms)))
                       (swap! app assoc :result-ready? false))
                     (swap! app assoc
                            :room data
@@ -179,7 +193,8 @@
 
 (defn- leave-room! []
   (request! [:razti/leave-room {}]
-            (fn [_] (swap! app assoc :screen :lobby :room nil :snapshot nil :grid nil :error nil))))
+            (fn [_] (swap! app assoc :screen :lobby :room nil :snapshot nil :grid nil :error nil
+                           :notice nil))))
 
 (defn- sync! []
   (prediction/reset-all!)
@@ -203,15 +218,40 @@
       (set! (.-value (el "code")) code)
       (.focus (el "name")))))
 
-(defn- share-link! []
+(def ^:private notice-ms 3000)
+
+(defn- notify!
+  "UX-10: un aviso breve que se limpia a los 3 s (si no lo reemplazó otro)."
+  [msg]
+  (swap! app assoc :notice msg)
+  (js/setTimeout #(swap! app (fn [s] (cond-> s (= msg (:notice s)) (assoc :notice nil))))
+                 notice-ms))
+
+(defn- share-link!
+  "T30. QA-02: sin navigator.share ni navigator.clipboard (fuera de HTTPS o
+  localhost), la URL queda en #notice para copiarla a mano (no se limpia)."
+  []
   (when-let [code (get-in @app [:room :code])]
-    (let [url (str js/location.origin "/?sala=" code)]
-      (if (.-share js/navigator)
+    (let [url (str js/location.origin "/?sala=" code)
+          clipboard (.-clipboard js/navigator)]
+      (cond
+        (.-share js/navigator)
         (-> (.share js/navigator #js {:title "RAZTI" :url url})
             (.catch (fn [_] nil)))
-        (-> (.writeText js/navigator.clipboard url)
-            (.then #(swap! app assoc :notice "Enlace copiado"))
-            (.catch #(swap! app assoc :notice url)))))))
+
+        (and clipboard (.-writeText clipboard))
+        (-> (.writeText clipboard url)
+            (.then #(notify! "Enlace copiado"))
+            (.catch #(swap! app assoc :notice url)))
+
+        :else (swap! app assoc :notice url)))))
+
+(def ^:private echo-every-ms 5000)
+
+(defn- start-echo!
+  "T35: eco cada 5 s mientras haya conexión (alimenta el punto del HUD)."
+  []
+  (js/setInterval #(when (get-in @app [:conn :open?]) (ws/echo! app)) echo-every-ms))
 
 (defn- on-click! [id f]
   (.addEventListener (el id) "click" (fn [e] (.preventDefault e) (f))))
@@ -232,4 +272,5 @@
   (render/start! app (el "game-canvas"))
   (input/install! app)
   (touch/install!)
-  (ws/connect! app on-push sync!))
+  (ws/connect! app on-push sync!)
+  (start-echo!))

@@ -2,7 +2,8 @@
   (:require [clojure.test :refer [deftest is testing]]
             [razti.shared.campus :as campus]
             [razti.shared.config :as config]
-            [razti.shared.grid :as grid]))
+            [razti.shared.grid :as grid]
+            [razti.shared.relics :as relics]))
 
 (def ^:private g campus/INITIAL-GRID)
 
@@ -26,3 +27,20 @@
   (testing "Cada aparición alcanza a las demás por celdas 0 o 2"
     (doseq [a campus/SPAWNS b campus/SPAWNS :when (not= a b)]
       (is (grid/reachable? g a b) (str a " → " b)))))
+
+(deftest ^:S04 convenciones-s04
+  (testing "R12, brief §4: al menos 5 soft-blocks elegibles para reliquias (peso > 0)"
+    (is (<= 5 (count (for [y (range 20) x (range 20)
+                           :when (and (= 2 (grid/cell g [x y]))
+                                      (pos? (relics/weight campus/SPAWNS [x y])))]
+                       [x y])))))
+  (testing "C47: path-sides de una celda bloqueada es nil; de una transitable, sus lados libres"
+    (let [m [[1 1 1 1 1]
+             [1 0 0 0 1]
+             [1 1 2 1 1]
+             [1 1 1 1 1]]]
+      (is (nil? (campus/path-sides m [0 0])))
+      (is (= #{:right} (campus/path-sides m [1 1])))
+      (is (= #{:left} (campus/path-sides m [3 1])))
+      (is (= #{:left :right :down} (campus/path-sides m [2 1])))
+      (is (= #{:up} (campus/path-sides m [2 2]))))))

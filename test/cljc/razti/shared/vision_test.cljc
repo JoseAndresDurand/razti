@@ -70,3 +70,25 @@
                                     {:blast/id "b" :blast/cells [[12 12]] :blast/ticks-left 3}])
           s (vision/player-snapshot room "p1" 0)]
       (is (= [{:cells [[8 3]]}] (:blasts s))))))
+
+(deftest ^:S04 reliquias-y-hud
+  (let [room (-> (f/playing-room g {"p1" [3 3] "p2" [12 12]})
+                 (assoc :room/seed 777 :room/rng 999
+                        :room/relics [{:relic/id "r-1" :relic/pos [4 3] :relic/revealed? false}
+                                      {:relic/id "r-2" :relic/pos [5 4] :relic/revealed? true}
+                                      {:relic/id "r-3" :relic/pos [12 11] :relic/revealed? true}])
+                 (assoc-in [:room/players "p1" :player/relic-bombs] 7)
+                 (assoc-in [:room/players "p1" :player/relic-ticks] 600)
+                 (f/with-bombs (f/bomb "b1" "p1" [3 3] 30 2)))
+        s (vision/player-snapshot room "p1" -1)]
+    (testing "R20: ocultas nunca; reveladas solo si son visibles"
+      (is (= [{:pos [5 4]}] (:relics s))))
+    (testing "Sin semilla ni estado del PRNG en ningún nivel"
+      (is (not (re-find #"777|999|seed|rng" (pr-str s)))))
+    (testing "T35: HUD solo en la entrada propia"
+      (is (= 7 (get-in s [:players "p1" :bombs-available])))
+      (is (= 600 (get-in s [:players "p1" :relic-ticks])))
+      (is (= #{"p1" "p2"} (:alive-ids s)))
+      (let [s2 (vision/player-snapshot (assoc-in room [:room/players "p2" :player/pos] [4 4]) "p1" -1)]
+        (is (contains? (:players s2) "p2"))
+        (is (not (contains? (get-in s2 [:players "p2"]) :bombs-available)))))))

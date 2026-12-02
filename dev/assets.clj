@@ -74,10 +74,48 @@
                                                       (quot b n))))))))
     out))
 
-(defn- make-map [src-dir]
-  (let [src (read-image (io/file src-dir "map-2.jpeg"))
+(defn- playable-cell? [x y] (and (<= 2 x 17) (<= 3 y 17)))
+
+(defn- veil! [^Graphics2D g alpha px py]
+  (.setComposite g (AlphaComposite/getInstance AlphaComposite/SRC_OVER (float alpha)))
+  (.setColor g (Color. 10 12 16))
+  (.fillRect g (int px) (int py) (int cell) (int cell))
+  (.setComposite g AlphaComposite/SrcOver))
+
+(defn- make-map
+  "C47, T34: la foto del campus con los corredores dibujados desde la grilla.
+  Celda transitable → baldosa con junta fina y borde solo donde el corredor no continúa;
+  bloqueo del área jugable → velo 0,45; fuera del área → velo 0,70."
+  [src-dir]
+  (let [grid @(requiring-resolve 'razti.shared.campus/INITIAL-GRID)
+        path-sides (requiring-resolve 'razti.shared.campus/path-sides)
+        ^BufferedImage src (downscale-area (read-image (io/file src-dir "map-2.jpeg")) canvas canvas)
+        out-img (BufferedImage. canvas canvas BufferedImage/TYPE_INT_RGB)
+        ^Graphics2D g (.createGraphics out-img)
+        tile (Color. 0xC9 0xB7 0x9C)
+        edge (Color. 0x8C 0x7A 0x60)
+        seam (Color. 0xB8 0xA5 0x88)
+        b 3
         out (io/file assets-dir "map-campus.jpeg")]
-    (write-jpeg (downscale-area src canvas canvas) out 0.92)
+    (.drawImage g src 0 0 nil)
+    (doseq [y (range (count grid)) x (range (count (nth grid y)))]
+      (let [px (* x cell) py (* y cell)
+            sides (path-sides grid [x y])]
+        (cond
+          sides (do (.setColor g tile)
+                    (.fillRect g (int px) (int py) (int cell) (int cell))
+                    ;; Junta fina entre baldosas: se cuentan las celdas a simple vista.
+                    (.setColor g seam)
+                    (.drawRect g (int px) (int py) (int (dec cell)) (int (dec cell)))
+                    (.setColor g edge)
+                    (when-not (:up sides) (.fillRect g (int px) (int py) (int cell) (int b)))
+                    (when-not (:down sides) (.fillRect g (int px) (int (- (+ py cell) b)) (int cell) (int b)))
+                    (when-not (:left sides) (.fillRect g (int px) (int py) (int b) (int cell)))
+                    (when-not (:right sides) (.fillRect g (int (- (+ px cell) b)) (int py) (int b) (int cell))))
+          (playable-cell? x y) (veil! g 0.45 px py)
+          :else (veil! g 0.70 px py))))
+    (.dispose g)
+    (write-jpeg out-img out 0.92)
     (println "map     →" (str out))))
 
 ;; ---------------------------------------------------------------------------

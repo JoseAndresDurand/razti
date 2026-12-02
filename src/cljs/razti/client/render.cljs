@@ -96,6 +96,28 @@
       (.lineTo ctx (- (+ px cell) 6) (- (+ py cell) 6))
       (.stroke ctx))))
 
+(defn- draw-relics
+  "S04: reliquia revelada = rombo #7FE3FF de 22 px, borde #0B3A4A de 2 px y brillo."
+  [ctx relics]
+  (doseq [{[x y] :pos} relics]
+    (let [cx (+ (* x cell) (/ cell 2)) cy (+ (* y cell) (/ cell 2)) r 11]
+      (.save ctx)
+      (.beginPath ctx)
+      (.moveTo ctx cx (- cy r))
+      (.lineTo ctx (+ cx r) cy)
+      (.lineTo ctx cx (+ cy r))
+      (.lineTo ctx (- cx r) cy)
+      (.closePath ctx)
+      (set! (.-shadowColor ctx) "#7FE3FF")
+      (set! (.-shadowBlur ctx) 8)
+      (set! (.-fillStyle ctx) "#7FE3FF")
+      (.fill ctx)
+      (set! (.-shadowBlur ctx) 0)
+      (set! (.-strokeStyle ctx) "#0B3A4A")
+      (set! (.-lineWidth ctx) 2)
+      (.stroke ctx)
+      (.restore ctx))))
+
 (defn- draw-bombs [ctx bombs now]
   (doseq [{[x y] :pos :keys [ticks-left]} bombs]
     (let [cx (+ (* x cell) (/ cell 2)) cy (+ (* y cell) (/ cell 2))
@@ -167,12 +189,6 @@
 
 (defonce ^:private cam (atom {:last nil :end nil})) ; última vista en juego; {:t0 :from} al terminar
 
-(defn- reduced-motion?
-  "UX-03: el usuario pidió reducir el movimiento (prefers-reduced-motion)."
-  []
-  (boolean (and (exists? js/matchMedia)
-                (.-matches (js/matchMedia "(prefers-reduced-motion: reduce)")))))
-
 (defn- camera-tf
   "Transformación del cuadro y opacidad de la niebla. Al terminar: pausa en la
   última vista y alejamiento suave hasta el mapa completo (R22). Con
@@ -187,7 +203,7 @@
             from (:from end)]
         (if from
           (let [p (camera/end-progress (- now (:t0 end)))
-                p (if (and (pos? p) (reduced-motion?)) 1 p)]
+                p (if (and (pos? p) (camera/reduced-motion?)) 1 p)]
             [(camera/lerp-tf (camera/transform size (:center from) rx ry) full p) (- 1 p)])
           [full 0]))
       (let [center (when-let [c (:center view)]
@@ -196,7 +212,7 @@
         [(camera/transform size center rx ry) 1]))))
 
 (defn draw!
-  "Fondo → (cámara) mapa → soft-blocks → bombas → blasts → jugadores → overlay → niebla."
+  "Fondo → (cámara) mapa → soft-blocks → reliquias → bombas → blasts → jugadores → overlay → niebla."
   [ctx size {:keys [snapshot grid debug-grid?]} now]
   (let [[w h] size
         {:keys [map sheets]} @assets
@@ -209,6 +225,7 @@
     (when map (.drawImage ctx map 0 0 config/canvas-px config/canvas-px))
     (when grid (draw-soft-blocks ctx grid))
     (when snapshot
+      (draw-relics ctx (:relics snapshot))
       (draw-bombs ctx (:bombs snapshot) now)
       (draw-blasts ctx (:blasts snapshot))
       (draw-players ctx (:players snapshot) (or sheets []) now))

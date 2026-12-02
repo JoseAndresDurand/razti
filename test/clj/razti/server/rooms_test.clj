@@ -64,8 +64,13 @@
       (is (= (:room/grid room) (:grid (vision/player-snapshot room "u1" (dec gv))))))
     (testing "Forma del snapshot"
       (let [s (vision/player-snapshot room "u1" gv)]
-        (is (= #{:tick :status :winner :grid-version :players :bombs :blasts :view} (set (keys s))))
-        (is (= #{:name :pos :dir :alive? :join-order :last-seq} (set (keys (get-in s [:players "u1"])))))))))
+        (is (= #{:tick :status :winner :grid-version :players :bombs :blasts :relics :alive-ids :view} (set (keys s))))
+        (is (= #{:name :pos :dir :alive? :join-order :last-seq :bombs-available :relic-bombs :relic-ticks}
+               (set (keys (get-in s [:players "u1"])))))))
+    (testing "C49: la partida tiene semilla y reliquias; la semilla no viaja"
+      (is (<= 1 (:room/seed room) 2147483646))
+      (is (= 5 (count (:room/relics room))))
+      (is (not (re-find #"seed" (pr-str (vision/player-snapshot room "u1" gv))))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Router con un send-fn falso (sin red ni reloj)
@@ -234,9 +239,10 @@
           (is (= {:ok {}} (dispatch! system "u1" [:razti/spectate {}])))
           (is (nil? (get-in @ra [:room/players "u1" :player/spectating]))))
         (swap! ra assoc-in [:room/players "u1" :player/alive?] false)
-        (dispatch! system "u1" [:razti/spectate {}])
-        (is (= "u2" (get-in @ra [:room/players "u1" :player/spectating])))
+        ;; Por defecto observa a u2 (primer vivo): el primer cambio pasa a u3.
         (dispatch! system "u1" [:razti/spectate {}])
         (is (= "u3" (get-in @ra [:room/players "u1" :player/spectating])))
         (dispatch! system "u1" [:razti/spectate {}])
-        (is (= "u2" (get-in @ra [:room/players "u1" :player/spectating])) "cíclico")))))
+        (is (= "u2" (get-in @ra [:room/players "u1" :player/spectating])))
+        (dispatch! system "u1" [:razti/spectate {}])
+        (is (= "u3" (get-in @ra [:room/players "u1" :player/spectating])) "cíclico")))))

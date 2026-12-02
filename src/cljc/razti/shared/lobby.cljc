@@ -3,7 +3,9 @@
   cada función devuelve {:room room'} o {:error <kw>}. El código de sala lo
   genera el servidor (único punto con aleatoriedad)."
   (:require [razti.shared.config :as config]
-            [razti.shared.engine :as engine]))
+            [razti.shared.engine :as engine]
+            [razti.shared.relics :as relics]
+            [razti.shared.rng :as rng]))
 
 (defn- new-player [id player-name join-order]
   {:player/id id
@@ -78,9 +80,14 @@
                  room)]
       {:room room})))
 
+(def ^:private test-seed
+  "Semilla de las aridades sin semilla (pruebas). El servidor siempre pasa la suya (C49)."
+  1)
+
 (defn- begin-game
-  "Partida nueva con la grilla inicial y las apariciones por orden de llegada (T10)."
-  [room]
+  "Partida nueva con la grilla inicial, las apariciones por orden de llegada (T10)
+  y las reliquias repartidas desde la semilla (C49, R12, R13)."
+  [room seed]
   (let [spawns (:room/spawns room)
         players (->> (vals (:room/players room))
                      (sort-by :player/join-order)
@@ -91,8 +98,12 @@
                                             :player/alive? true
                                             :player/cooldown 0
                                             :player/dir :down
-                                            :player/last-seq 0)]))
-                     (into {}))]
+                                            :player/last-seq 0
+                                            :player/relic-bombs 0
+                                            :player/relic-ticks 0)]))
+                     (into {}))
+        [rs s] (relics/distribute (:room/initial-grid room) spawns (rng/seed->state seed)
+                                  (:room/next-id room))]
     (-> room
         (assoc :room/status :playing
                :room/grid (:room/initial-grid room)
@@ -101,25 +112,32 @@
                :room/inputs []
                :room/tick 0
                :room/winner nil
-               :room/players players)
+               :room/players players
+               :room/seed seed
+               :room/rng s
+               :room/relics rs
+               :room/next-id (+ (:room/next-id room) (count rs)))
         (update :room/grid-version inc))))
 
-(defn start-game [room player-id]
-  (cond
-    (not= player-id (:room/owner room)) {:error :not-owner}
-    (not= :waiting (:room/status room)) {:error :invalid-status}
-    (< (count (:room/players room)) config/min-players-to-start) {:error :not-enough-players}
-    :else {:room (begin-game room)}))
+(defn start-game
+  ([room player-id] (start-game room player-id test-seed))
+  ([room player-id seed]
+   (cond
+     (not= player-id (:room/owner room)) {:error :not-owner}
+     (not= :waiting (:room/status room)) {:error :invalid-status}
+     (< (count (:room/players room)) config/min-players-to-start) {:error :not-enough-players}
+     :else {:room (begin-game room seed)})))
 
 (defn restart
   "D6b, T8: solo el dueño, solo en :finished; quita a los desconectados y
   empieza una partida nueva."
-  [room player-id]
-  (cond
-    (not= player-id (:room/owner room)) {:error :not-owner}
-    (not= :finished (:room/status room)) {:error :invalid-status}
-    :else (let [room (update room :room/players
-                             #(into {} (filter (comp :player/connected? val)) %))]
-            (if (< (count (:room/players room)) config/min-players-to-start)
-              {:error :not-enough-players}
-              {:room (begin-game room)}))))
+  ([room player-id] (restart room player-id test-seed))
+  ([room player-id seed]
+   (cond
+     (not= player-id (:room/owner room)) {:error :not-owner}
+     (not= :finished (:room/status room)) {:error :invalid-status}
+     :else (let [room (update room :room/players
+                              #(into {} (filter (comp :player/connected? val)) %))]
+             (if (< (count (:room/players room)) config/min-players-to-start)
+               {:error :not-enough-players}
+               {:room (begin-game room seed)})))))

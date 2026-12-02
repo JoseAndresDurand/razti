@@ -68,6 +68,14 @@ jobs:
       - name: "gate: build"
         run: pnpm exec shadow-cljs release app
 
+      # T36: Chromium con sus librerías del sistema; la e2e levanta su propio
+      # servidor de release en 127.0.0.1:3100 (playwright.config.ts).
+      - name: Chromium para la e2e
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: "gate: e2e"
+        run: pnpm exec playwright test
+
       - name: "gate: uber"
         run: clojure -T:build uber
 
