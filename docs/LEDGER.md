@@ -18,3 +18,4 @@
 | 2026-12-02T01:10:00-05:00 | Claude Code CLI (claude-opus-5-5) | Retro S04 + compuerta M3 + propuesta a knowledge/ (10 ocurrencias, 2 lecciones del vertical) | n/d | n/d | OK |
 | 2026-12-02T06:28:16-05:00 | Claude Code CLI (claude-opus-5-5) | Veredicto M3: Go (SCOPE, compuerta y STATE) | n/d | n/d | OK |
 | 2026-12-02T06:41:28-05:00 | Claude Code CLI (claude-opus-5-5) | Cambio 3 vidas en el SCOPE + brief v1.3 (delta, aprobado) | n/d | n/d | OK |
+| 2026-12-02T07:17:58-05:00 | Claude Code CLI (claude-opus-5-5) | Replan del M4: S05 vidas y sonido, S06 animaciones y UX, S07 ★ cierre | n/d | n/d | OK |
