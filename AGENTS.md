@@ -11,6 +11,7 @@
 - lint: clj-kondo --lint src test
 - format: clojure -M:cljfmt check
 - build: pnpm exec shadow-cljs release app
+- e2e: pnpm exec playwright test
 - uber: clojure -T:build uber
 
 # AGENTS.md: gobernanza de RAZTI

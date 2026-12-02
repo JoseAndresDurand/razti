@@ -23,3 +23,7 @@ resources/public/js/
 .ripgreprc
 .idea
 .vscode
+
+# Playwright (e2e)
+test-results/
+playwright-report/

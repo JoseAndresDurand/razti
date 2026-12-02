@@ -38,3 +38,10 @@
 (def vision-rx 5)   ; rectángulo de 11×7 celdas, igual para todos
 (def vision-ry 3)
 (def move-ms 200)   ; = move-cooldown-ticks × tick-ms: duración de un paso interpolado
+
+;; Reliquias (S04; brief v1.2 R12–R18, T32)
+(def relics-per-game 5)
+(def relic-bombs 7)
+(def relic-ticks 600)       ; 30 s
+(def relic-warn-ticks 100)  ; últimos 5 s
+(def relic-zone-weights {:near 0 :mid 1 :far 3})

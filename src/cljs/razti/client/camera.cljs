@@ -54,6 +54,18 @@
   1000)
 (def fog-alpha 0.4)
 
+(defn reduced-motion?
+  "UX-03: el usuario pidió reducir el movimiento (prefers-reduced-motion)."
+  []
+  (boolean (and (exists? js/matchMedia)
+                (.-matches (js/matchMedia "(prefers-reduced-motion: reduce)")))))
+
+(defn result-delay-ms
+  "Espera del cartel de resultado: pausa + alejamiento, o solo la pausa con
+  movimiento reducido (e2e @S04 movimiento reducido: < 2,2 s)."
+  []
+  (if (reduced-motion?) end-hold-ms (+ end-hold-ms end-zoom-ms)))
+
 (defn- ease [t] (- 1 (* (- 1 t) (- 1 t))))
 
 (defn lerp-tf

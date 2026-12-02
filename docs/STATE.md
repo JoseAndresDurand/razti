@@ -1,8 +1,8 @@
 # Estado del Proyecto: razti
-- **Última actualización:** 2026-11-18
+- **Última actualización:** 2026-12-02
 - **Hito activo:** `M3 [ACTIVO]: Jugable en móvil y fluido` (01–04/12)
-- **Sprint en curso:** ninguno · último cerrado `S03 [CERRADO]` (PR #10, `41a79f4`); siguiente `S04 ★` (03–04/12)
-- **Fase:** `Fase 3 - S03 cerrado · pendiente iniciar S04`
+- **Sprint en curso:** `S04 ★ [ACTIVO]` (03–04/12) · rama `sprint/S04-mapa-reliquias`
+- **Fase:** `Fase 3 - S04 · listo para PR (2026-12-02T00:35:42-05:00)`
 - **Perfil:** clojure-game
 
 ## Tareas completadas
@@ -73,6 +73,22 @@
 
 - [x] PR #10 integrado en `main` (`41a79f4`). Retro en `docs/retro/S03.md`; propuesta a `knowledge/` aprobada y escrita (2026-12-01).
 
+## Progreso del build S04
+- [x] TDD S04 aprobado (T31–T37, 2026-12-01).
+- [x] Paso 1: `config` (reliquias), `rng.cljc` (Park–Miller), `relics.cljc`, `engine` (bombas de reliquia, revelado, paso 6), `lobby` (semilla), `specs` (Relic, Room, Player); escenarios 8–12, `replay-con-semilla`.
+- [x] Paso 2: `rooms.clj` (semilla con SecureRandom), `vision.cljc` (`:relics` reveladas y visibles, HUD propio, `:alive-ids`) + pruebas; bots en verde.
+- [x] Paso 3: `campus/path-sides`, `dev/assets.clj` (mapa C47 con baldosas, juntas y bordes), `map-campus.jpeg` y `target/grid-preview.png` regenerados; `campus_test` (≥ 5 soft-blocks elegibles).
+- [x] Verificación: JVM 74/598, Node 53/261, lint, formato y pureza en verde (2026-12-01).
+- [x] CHECKPOINT 1 (2026-12-01): el líder aprueba el mapa generado, la grilla y las apariciones sin ajustes.
+- [x] Paso 5 (2026-12-01): reliquias en `render` (rombo con brillo); `hud.cljs` (jugadores con eliminados atenuados, 💣, barra de reliquia con parpadeo y variante de movimiento reducido, punto de conexión); eco cada 5 s (`ws/echo!`); P3 UX-07, UX-08, UX-09, UX-10 y QA-02; pares del HUD en `00-core.md` §3.2 (fondo del HUD 0,75). Lint, formato, `release app` sin warnings, JVM 74/598 y Node 54/267 en verde.
+- [x] CHECKPOINT 2 (2026-12-01): el líder probó el avance por el túnel y lo aprueba («está muy bien el juego»).
+- **Decisión del líder (2026-12-01), pendiente de formalizar:** prioridad siguiente = música y sonidos (ya están en el S05, C51) y **3 vidas por jugador**. Las vidas son un No-Go del brief v1.2 §5, así que requieren el brief v1.3 y `/itera-scope --cambio`, y conviene que vayan en el S05 junto con el sonido. Reglas que dio el líder: 3 vidas; al recibir un golpe se reaparece en un lugar aleatorio (con el PRNG de la semilla, que es puro); sin invulnerabilidad por ahora. Quedan para el TDD del S05: qué celdas son válidas para reaparecer, R11 con vidas (el desconectado sigue en juego hasta perder las 3) y los escenarios 2 y 6 del brief.
+- [x] Paso 7 (2026-12-02): el líder instala `@playwright/test` 1.64.1 y Chromium; `playwright.config.ts` y `e2e/s04.spec.ts` (escenario 15, espectador, movimiento reducido y móvil vertical): 4/4 en verde. La e2e encontró 2 defectos que ya están corregidos: el primer «Cambiar jugador» no cambiaba (S03) y la espera del resultado con movimiento reducido. JVM 74/599, Node 54/268.
+- [x] Gate `e2e` en `AGENTS.md`, después de `build` (el líder lo confirmó el 2026-12-02: «la idea es que se automatice»). También corre en la CI (`ci.yml`, job `gates`) tras instalar Chromium.
+- [x] CHECKPOINT 3 ★ (2026-12-02), evidencia del líder: partida por el túnel con **3 celulares a la vez, cada uno con su propia red de datos**; «la experiencia fue buena». Frente al criterio de §9 (4 navegadores, ≥ 1 móvil, ≥ 2 redes): las redes y el móvil se cumplen (3 de cada uno); jugaron **3 navegadores en lugar de 4**. Eco y ganador no registrados (n/d). La compuerta del M3 la decide el líder en el veredicto.
+- [x] Paso 9 (2026-12-02): los 8 gates en verde (test 74/599, test-cljs-build y test-cljs 54/268, lint, format, build sin warnings, e2e 4/4, uber), pureza (solo coincide `rng/rand-int*`, que es el PRNG puro) y gitleaks sin secretos.
+- [x] Cierre automático: auditoría S04 (0 P0/P1, 0 de seguridad; UX-02 bajó de P1 a P2 en la verificación); fix de UX-01 (fondo del HUD 0,82) y UX-02 (espectador en móvil) en 1 ronda; 6 P3 en backlog (QA-01, QA-02, UX-03 a UX-06). Sin revisión en vivo con Playwright MCP (no disponible en la sesión): la cubren las e2e con capturas de geometría.
+
 ## Siguiente paso inmediato
-- `/iterastack:itera-scope --iniciar S04` (★ M3: mapa desde la grilla, reliquias, HUD, e2e, partida WAN). Acciones de la retro para el S04: matriz de contraste §3.2 del juego, P3 de backlog del HUD, e2e móvil a 375 px con movimiento reducido y 3 jugadores.
-- Pendientes del líder: correo personal en `docs/brief/` (repo público); instalar gitleaks; commit del playbook (`knowledge/`).
+- S04 listo para PR: el líder hace commit, push, PR y merge; después `/iterastack:itera-retro` (compuerta del M3) y el veredicto del líder. Luego, cambio de alcance de las 3 vidas (brief v1.3) antes del TDD del S05.
+- Pendientes del líder: instalar gitleaks; instalar `@playwright/test` y Chromium en el paso 7.

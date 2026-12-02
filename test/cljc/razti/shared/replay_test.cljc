@@ -3,7 +3,9 @@
             [clojure.test.check.generators :as gen]
             [clojure.test.check.properties :as prop]
             [razti.shared.engine :as engine]
+            [razti.shared.campus :as campus]
             [razti.shared.fixtures :as f]
+            [razti.shared.lobby :as lobby]
             [razti.shared.specs :as specs]))
 
 (def ^:private ids ["p1" "p2" "p3" "p4"])
@@ -39,4 +41,20 @@
                 (let [a (run initial ticks)
                       b (run initial ticks)]
                   (and (= (last a) (last b))
+                       (every? specs/valid-room? a)))))
+
+;; S04, C49: misma semilla + mismas entradas → mismo estado (con reliquias).
+(def ^:private campus-room
+  (let [r (reduce (fn [r [id n]] (:room (lobby/join-room r {:code "UNSA2" :player-id id :name n})))
+                  (lobby/new-room {:code "UNSA2" :player-id "p1" :name "P1"
+                                   :grid campus/INITIAL-GRID :spawns campus/SPAWNS})
+                  [["p2" "P2"] ["p3" "P3"] ["p4" "P4"]])]
+    (:room (lobby/start-game r "p1" 123456))))
+
+(defspec ^:S04 replay-con-semilla 50
+  (prop/for-all [ticks gen-ticks]
+                (let [a (run campus-room ticks)
+                      b (run campus-room ticks)]
+                  (and (= (last a) (last b))
+                       (= 5 (count (:room/relics campus-room)))
                        (every? specs/valid-room? a)))))

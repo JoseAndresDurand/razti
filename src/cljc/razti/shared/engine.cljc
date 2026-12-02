@@ -1,7 +1,8 @@
 (ns razti.shared.engine
   "Reglas puras del juego (brief §5.1, TDD M1/S01 §4). Estado → estado."
   (:require [razti.shared.config :as config]
-            [razti.shared.grid :as grid]))
+            [razti.shared.grid :as grid]
+            [razti.shared.relics :as relics]))
 
 ;; ---------------------------------------------------------------------------
 ;; Consultas
@@ -74,17 +75,26 @@
                    (mapv :player/id))]
     (if (or (nil? p) (:player/alive? p) (empty? alive))
       room
+      ;; Sin elección previa (o si el observado murió) se está viendo al primer
+      ;; vivo (vision/observed-id), así que el siguiente es el segundo.
       (let [current (:player/spectating p)
-            idx (first (keep-indexed (fn [i id] (when (= id current) i)) alive))
-            next-id (if idx (nth alive (mod (inc idx) (count alive))) (first alive))]
+            idx (or (first (keep-indexed (fn [i id] (when (= id current) i)) alive)) 0)
+            next-id (nth alive (mod (inc idx) (count alive)))]
         (assoc-in room [:room/players player-id :player/spectating] next-id)))))
 
+(defn- relic-bomb? [p]
+  (and (pos? (or (:player/relic-bombs p) 0))
+       (pos? (or (:player/relic-ticks p) 0))))
+
 (defn place-bomb
-  "R3, R9, D8. Una bomba por jugador y una por celda."
+  "R3, R9, D8, R16. Una bomba normal por jugador (más las de reliquia mientras
+  dure su reloj) y una por celda."
   [room player-id]
-  (let [pos (:player/pos (player room player-id))]
+  (let [p (player room player-id)
+        pos (:player/pos p)
+        at-cap? (>= (bombs-of room player-id) config/max-bombs-per-player)]
     (if (or (not (alive? room player-id))
-            (>= (bombs-of room player-id) config/max-bombs-per-player)
+            (and at-cap? (not (relic-bomb? p)))
             (bomb-at room pos))
       room
       (let [n (:room/next-id room)
@@ -100,7 +110,8 @@
                                       :bomb/ticks-left config/bomb-fuse-ticks
                                       :bomb/radius config/bomb-radius
                                       :bomb/pass-through here})
-            (assoc :room/next-id (inc n)))))))
+            (assoc :room/next-id (inc n))
+            (cond-> at-cap? (update-in [:room/players player-id :player/relic-bombs] dec)))))))
 
 (defn apply-input
   "Aplica una entrada (:move | :bomb | :leave). Las de jugadores muertos o
@@ -174,7 +185,9 @@
                          :room/blasts (into (:room/blasts room) new-blasts)
                          :room/next-id n
                          :room/grid g')
-            (seq soft) (update :room/grid-version inc)))))))
+            (seq soft) (update :room/grid-version inc)
+            ;; R14: los soft-blocks destruidos revelan sus reliquias.
+            (and (seq soft) (seq (:room/relics room))) (update :room/relics relics/reveal soft)))))))
 
 (defn- apply-damage
   "R8: muere todo jugador vivo que esté en una celda de un blast activo."
@@ -224,7 +237,9 @@
                         (comp (map #(update % :blast/ticks-left dec))
                               (filter #(pos? (:blast/ticks-left %))))
                         bls)))
-        ;; 6. victoria
+        ;; 6. reliquias: reloj y recogida (R10, T33)
+        (relics/tick-relics r)
+        ;; 7. victoria
         (evaluate-victory r)
-        ;; 7. reloj
+        ;; 8. reloj
         (update r :room/tick inc)))))

@@ -3,6 +3,17 @@
   servidor la usa para enviar a cada jugador solo lo que ve (anti-trampa)."
   (:require [razti.shared.config :as config]))
 
+(defn- own-hud
+  "T35: datos del HUD que solo recibe el propio jugador."
+  [room p]
+  (let [active (count (filter #(= (:player/id p) (:bomb/owner %)) (:room/bombs room)))
+        rb (or (:player/relic-bombs p) 0)
+        rt (or (:player/relic-ticks p) 0)]
+    {:bombs-available (+ (max 0 (- config/max-bombs-per-player active))
+                         (if (pos? rt) rb 0))
+     :relic-bombs rb
+     :relic-ticks rt}))
+
 (defn visible?
   "T23: rectángulo |dx| ≤ rx y |dy| ≤ ry centrado en `center`."
   [[cx cy] [x y] rx ry]
@@ -59,8 +70,9 @@
              :grid-version gv
              :players (into {}
                             (keep (fn [[id p]]
-                                    (when (or (= id uid) (sees? (:player/pos p)))
-                                      [id (player-entry p)])))
+                                    (cond
+                                      (= id uid) [id (merge (player-entry p) (own-hud room p))]
+                                      (sees? (:player/pos p)) [id (player-entry p)])))
                             (:room/players room))
              :bombs (into []
                           (comp (filter #(sees? (:bomb/pos %)))
@@ -71,6 +83,14 @@
                                    (let [cells (filterv sees? (:blast/cells b))]
                                      (when (seq cells) {:cells cells}))))
                            (:room/blasts room))
+             ;; R20: solo las reliquias reveladas y visibles; las ocultas nunca.
+             :relics (into []
+                           (comp (filter :relic/revealed?)
+                                 (filter #(sees? (:relic/pos %)))
+                                 (map (fn [r] {:pos (:relic/pos r)})))
+                           (:room/relics room))
+             :alive-ids (into #{} (comp (filter :player/alive?) (map :player/id))
+                              (vals (:room/players room)))
              :view {:center center
                     :rx rx
                     :ry ry

@@ -30,7 +30,15 @@
    [:player/last-seq Seq]
    [:player/join-order Counter]
    [:player/connected? :boolean]
-   [:player/spectating {:optional true} [:maybe PlayerId]]])
+   [:player/spectating {:optional true} [:maybe PlayerId]]
+   [:player/relic-bombs {:optional true} [:int {:min 0 :max 70}]]
+   [:player/relic-ticks {:optional true} [:int {:min 0 :max 6000}]]])
+
+(def Relic
+  [:map {:closed true}
+   [:relic/id EntityId]
+   [:relic/pos Pos]
+   [:relic/revealed? :boolean]])
 
 (def Bomb
   [:map
@@ -80,7 +88,10 @@
    [:room/players [:map-of {:max config/max-players} PlayerId Player]]
    [:room/bombs [:vector {:max 64} Bomb]]
    [:room/blasts [:vector {:max 64} Blast]]
-   [:room/winner [:maybe [:or PlayerId [:= :draw]]]]])
+   [:room/winner [:maybe [:or PlayerId [:= :draw]]]]
+   [:room/seed {:optional true} [:int {:min 1 :max 2147483646}]]
+   [:room/rng {:optional true} [:int {:min 1 :max 2147483646}]]
+   [:room/relics {:optional true} [:vector {:max config/relics-per-game} Relic]]])
 
 ;; Eventos del cliente (frontera). Mapas cerrados (SEC-03): el servidor añade
 ;; :player-id desde la sesión y rechaza cualquier clave extra.
