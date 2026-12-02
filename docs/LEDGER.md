@@ -15,3 +15,4 @@
 | 2026-11-30T23:56:51-05:00 | Claude Code CLI (claude-opus-5-5) | Cierre S03: auditoría (0 P0/P1), fix de 5 P2 de UX, ship con 7 gates en verde | n/d | n/d | OK |
 | 2026-12-01T00:31:17-05:00 | Claude Code CLI (claude-opus-5-5) | Retro S03 + propuesta a knowledge/ (15 ocurrencias, 2 reglas nuevas, vertical videojuegos) | n/d | n/d | OK |
 | 2026-12-02T00:35:42-05:00 | Claude Code CLI (claude-opus-5-5) | Build S04 (pasos 5–9: reliquias en pantalla, HUD, eco, P3, Playwright + gate e2e) y cierre: auditoría (0 P0/P1), fix de 2 P2, ship con 8 gates en verde | n/d | n/d | OK |
+| 2026-12-02T01:10:00-05:00 | Claude Code CLI (claude-opus-5-5) | Retro S04 + compuerta M3 + propuesta a knowledge/ (10 ocurrencias, 2 lecciones del vertical) | n/d | n/d | OK |
