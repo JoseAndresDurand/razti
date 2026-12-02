@@ -58,7 +58,7 @@ Las condiciones son las del brief §9 (deterministas: las verifica un comando o 
 | S02 | 20/11–24/11 | Esqueleto WAN y vertical jugable en local | **Primero** esqueleto WAN (`/health` + eco WS, `.devcontainer`, prueba desde otra red); después servidor (http-kit, Sente, reitit, salas, reloj 20 Hz, seguridad §7), cliente básico (lobby, canvas con mapa limpio, sprites de jugador, bombas/explosiones/soft-blocks dibujados con código), `bots_test.clj`, `README.md`, `Dockerfile`, job de clon limpio | §2B, §2C, §3, §7, C1, C3, C21–C23, C28, C29, C30 | M2 | ★ | `[CERRADO]` |
 | S03 | 01/12–02/12 | Movimiento fluido, visión limitada y móvil | Predicción, reconciliación e interpolación (C46); cámara con zoom y visión filtrada en el servidor (C44, R19–R22); espectador (C45); controles táctiles (C43); unirse por enlace (C52) | C43–C46, C52, R19–R22 | M3 | | `[CERRADO]` |
 | S04 | 03/12–04/12 | Mapa legible, reliquias y partida WAN | Mapa con corredores generados desde la grilla y trazado revisado (C47); reliquias con semilla y distribución no uniforme (C48, C49, R12–R18); HUD (C52); e2e Playwright escritorio + móvil (gate `e2e`); partida WAN | C47–C49, C52, R12–R18, §8 esc. 8–12 y 15 | M3 | ★ | `[CERRADO]` |
-| S05 | 05/12–06/12 | Animaciones, sonido y UX | Animaciones (C50); música y efectos sintetizados (C51); cuenta regresiva, avisos de conexión, resultados y ayuda de controles (C52) | C50–C52 | M4 | | `[PENDIENTE]` |
+| S05 | 05/12–06/12 | Animaciones, sonido y UX | **3 vidas por jugador con reaparición (R23–R26, R11 v1.3)**; música y efectos sintetizados (C51); animaciones (C50); cuenta regresiva, avisos de conexión, resultados y ayuda de controles (C52) (actualizado 2026-12-02) | C50–C52, R23–R26 | M4 | | `[PENDIENTE]` |
 | S06 | 07/12–08/12 | Auditoría completa y cierre del MVP | Auditoría completa (QA, seguridad, UX con verificación adversarial); Claude Security; backlog P3 de seguridad (SEC-04, SEC-05…); medición de FPS; partida WAN de cierre | §9 M4, §10 | M4 | ★ | `[PENDIENTE]` |
 
 ## Detalle de hitos
@@ -145,7 +145,7 @@ Desde el brief. Construir cualquiera de estos requiere una **nueva versión del 
 - **`agent` de Clojure:** prohibido para el estado de partida; se exige `atom` + `swap!` (brief §5).
 - **Hosting separado del cliente:** Vercel u otro CDN (brief §5, C1).
 - **Infraestructura propia:** VPS, dominio, proxy TLS, servidor permanente en un equipo propio, Tailscale u Oracle Cloud (brief v1.2 §5, C42, §12).
-- **Vidas, cuentas, ranking y chat** (brief v1.2 §5).
+- **Cuentas, ranking y chat** (brief v1.3 §5). Las vidas salen de los No-Gos (cambio del 2026-12-02).
 - **Herramientas secundarias:** paneles de administración o bases de datos (brief §1, apetito FinOps).
 - **Game loop a 60 ticks/s:** el MVP usa 20 Hz (brief C4, §12).
 
@@ -196,12 +196,13 @@ Desde el brief. Construir cualquiera de estos requiere una **nueva versión del 
 | 2026-12-02 | Decisión del líder: prioridad siguiente = música y sonidos (S05, C51) y **3 vidas por jugador** (reaparición en un lugar aleatorio con el PRNG de la semilla, sin invulnerabilidad por ahora). Las vidas son un No-Go del brief v1.2 §5 | Requiere brief v1.3, `/itera-scope --cambio` y replan del S05 | Líder (pendiente de formalizar) |
 | 2026-12-02 | S04 ★ `[CERRADO]` (commit `5aa0f09`; retro en `docs/retro/S04.md`); M3 `[COMPLETADO]`, compuerta en `docs/milestones/M3-compuerta.md` a la espera del veredicto | Cierre de sprint e hito | Líder |
 | 2026-12-02 | Veredicto de la compuerta M3: **Go** (métricas 1–3 superan el umbral Go; métrica 4, la partida WAN, aceptada por el líder con 3 celulares en 3 redes en lugar de 4 navegadores, porque el escenario 15 automatizado juega con 4; `docs/milestones/M3-compuerta.md`). Se habilita el M4 | Plan base | Líder |
+| 2026-12-02 | **3 vidas por jugador** (formaliza la decisión del mismo día): R23–R26 nuevas y R11 cambia (al desconectarse pierde todas). Reaparece a los 40 ticks en una celda libre y segura elegida con el PRNG de la semilla, sin invulnerabilidad; pierde las bombas extra de la reliquia; gana el último con vidas | Requiere brief v1.3 (activa un No-Go de la v1.2 §5) | Líder |
+| 2026-12-02 | **Brief v1.3 aprobado** (`docs/brief/MVP-SCOPE-BRIEF-RAZTI-v1.3.md`, delta sobre la v1.2): C54 vidas, R8, R10, R11 y R15 cambian, R23–R27 nuevas, escenarios BDD 16–21 y compuerta del M4 con vidas. Confirmados R25 (sin celda segura, la espera se alarga 1 tick) y el tope de 1 vida por tick (R8) | Nueva versión del brief (hecha) | Líder |
 | 2026-11-30 | Pantalla completa en el móvil (checkpoint 3): se activa al primer toque de los controles y con un botón ⛶; en iPhone (sin API) se propone un manifiesto PWA para el S05 | Entra en el sprint actual (C43, bajo impacto) | Líder |
 
 ## Backlog
 
 - **Post-MVP:** equipo propio como servidor permanente (decisión del líder 2026-11-30); VPS con dominio y TLS (brief v1.2 §12).
-- **Vidas:** si se agregan, el jugador desconectado sigue en juego hasta agotarlas (R11). Requiere otra versión del brief.
 - Regenerar la fila 1 de la hoja del personaje y el cuadro de la fila 3, columna 3 (opcional).
 - P3 de las auditorías del S01 y S02 no asignados al S06 (`docs/audits/`).
 
