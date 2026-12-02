@@ -1,8 +1,8 @@
 # Estado del Proyecto: razti
 - **Última actualización:** 2026-12-02
-- **Hito activo:** `M3 [COMPLETADO]: Jugable en móvil y fluido` (01–04/12) · veredicto pendiente
+- **Hito activo:** `M3 [GO]: Jugable en móvil y fluido` (01–04/12) · M4 `[EN ESPERA]` hasta `--iniciar S05`
 - **Sprint en curso:** ninguno (`S04 ★ [CERRADO]`, rama `sprint/S04-mapa-reliquias`)
-- **Fase:** `Fase 3 - S04 cerrado · compuerta M3 pendiente del veredicto`
+- **Fase:** `Fase 3 - M3 con veredicto Go · preparación del S05`
 - **Perfil:** clojure-game
 
 ## Tareas completadas
@@ -91,5 +91,5 @@
 
 ## Siguiente paso inmediato
 - Retro S04 escrita (`docs/retro/S04.md`) y propuesta a `knowledge/` aprobada y escrita (2026-12-02). Compuerta en `docs/milestones/M3-compuerta.md`.
-- Siguiente: el líder integra el PR del S04 y el de la retro, da el veredicto con `/iterastack:itera-scope --veredicto M3 go|pivot|no-go` y etiqueta `git tag m3`. Luego `/iterastack:itera-scope --cambio "3 vidas por jugador"` (brief v1.3), `--replan` del S05 y `/iterastack:itera-scope --iniciar S05`.
+- Veredicto M3: **Go** (2026-12-02; `docs/milestones/M3-compuerta.md`). Siguiente: el líder etiqueta `git tag m3` sobre `main@7aba99e`; luego `/iterastack:itera-scope --cambio "3 vidas por jugador"` (brief v1.3), `--replan` del S05 y `/iterastack:itera-scope --iniciar S05`.
 - Pendientes del líder: instalar gitleaks; instalar `@playwright/test` y Chromium en el paso 7.

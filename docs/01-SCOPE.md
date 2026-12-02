@@ -25,7 +25,7 @@ Días corridos. M1–M2: 17/11–24/11 (ejecutados el 17–18/11). Desde el brie
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | M1 | Motor isomórfico | 17/11–19/11 (3) | Las reglas puras del juego y del lobby corren iguales en JVM y Node, y son deterministas | S01 | `[GO]` |
 | M2 | Vertical jugable en local | 20/11–24/11 (5) | La red real (Codespaces) soporta el WebSocket y una partida completa de 4 jugadores funciona en local | S02 | `[GO]` |
-| M3 | Jugable en móvil y fluido | 01/12–04/12 (4) | 4 jugadores, al menos 1 en móvil, en al menos 2 redes, juegan con movimiento fluido, visión limitada y reliquias hasta un ganador | S04 | `[COMPLETADO]` |
+| M3 | Jugable en móvil y fluido | 01/12–04/12 (4) | 4 jugadores, al menos 1 en móvil, en al menos 2 redes, juegan con movimiento fluido, visión limitada y reliquias hasta un ganador | S04 | `[GO]` |
 | M4 | Experiencia | 05/12–08/12 (4) | La partida se siente dinámica (animaciones y sonido) y el MVP cierra sin P0/P1 y con el rendimiento objetivo | S06 | `[EN ESPERA]` |
 
 ## Compuertas de validación
@@ -77,7 +77,7 @@ Las condiciones son las del brief §9 (deterministas: las verifica un comando o 
 - **Criterios BDD del brief que aplican:** ninguno nuevo; los escenarios 1–7 siguen en verde. La compuerta usa `bots_test.clj` y la partida manual (§9).
 - **Fuera de alcance de este hito:** predicción, reconciliación e interpolación; HUD completo; e2e de Playwright; sprites de bomba y explosión.
 
-### M3 — Jugable en móvil y fluido `[COMPLETADO]`
+### M3 — Jugable en móvil y fluido `[GO]`
 
 - **Hipótesis que valida:** con movimiento fluido, visión limitada y controles táctiles, 4 jugadores (al menos uno en móvil) en redes distintas disfrutan una partida completa en la que las reliquias cambian el curso del juego.
 - **Entregables:** S03: `prediction.cljs`, `camera.cljs`, `touch.cljs`, `shared/vision.cljc`, envío de vistas por jugador en el servidor, espectador, unirse por enlace. S04: mapa generado desde la grilla por `dev/assets.clj` y trazado revisado, `shared/rng.cljc`, `shared/relics.cljc`, semilla por partida, HUD, e2e Playwright (escritorio y móvil, gate `e2e`), informe de la partida WAN.
@@ -195,6 +195,7 @@ Desde el brief. Construir cualquiera de estos requiere una **nueva versión del 
 | 2026-12-02 | Gate `e2e` (`pnpm exec playwright test`) en `AGENTS.md` y en la CI | Calidad (T36) | Líder |
 | 2026-12-02 | Decisión del líder: prioridad siguiente = música y sonidos (S05, C51) y **3 vidas por jugador** (reaparición en un lugar aleatorio con el PRNG de la semilla, sin invulnerabilidad por ahora). Las vidas son un No-Go del brief v1.2 §5 | Requiere brief v1.3, `/itera-scope --cambio` y replan del S05 | Líder (pendiente de formalizar) |
 | 2026-12-02 | S04 ★ `[CERRADO]` (commit `5aa0f09`; retro en `docs/retro/S04.md`); M3 `[COMPLETADO]`, compuerta en `docs/milestones/M3-compuerta.md` a la espera del veredicto | Cierre de sprint e hito | Líder |
+| 2026-12-02 | Veredicto de la compuerta M3: **Go** (métricas 1–3 superan el umbral Go; métrica 4, la partida WAN, aceptada por el líder con 3 celulares en 3 redes en lugar de 4 navegadores, porque el escenario 15 automatizado juega con 4; `docs/milestones/M3-compuerta.md`). Se habilita el M4 | Plan base | Líder |
 | 2026-11-30 | Pantalla completa en el móvil (checkpoint 3): se activa al primer toque de los controles y con un botón ⛶; en iPhone (sin API) se propone un manifiesto PWA para el S05 | Entra en el sprint actual (C43, bajo impacto) | Líder |
 
 ## Backlog

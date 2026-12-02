@@ -57,4 +57,4 @@
 ## Veredicto del líder
 | Veredicto | Motivo | Fecha | Líder |
 |---|---|---|---|
-| | | | |
+| GO | Métricas 1–3 superan el umbral Go; la partida WAN se jugó con 3 celulares en 3 redes distintas («la experiencia fue buena») en lugar de 4 navegadores, y el líder la acepta porque el escenario 15 automatizado cubre 4 jugadores con móvil; entregables 5/6 (informe WAN parcial) y BDD 8–15 en verde | 2026-12-02 | José Andrés Durand |
