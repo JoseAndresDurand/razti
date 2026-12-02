@@ -1,8 +1,8 @@
 # Estado del Proyecto: razti
 - **Última actualización:** 2026-12-02
-- **Hito activo:** `M3 [ACTIVO]: Jugable en móvil y fluido` (01–04/12)
-- **Sprint en curso:** `S04 ★ [ACTIVO]` (03–04/12) · rama `sprint/S04-mapa-reliquias`
-- **Fase:** `Fase 3 - S04 · listo para PR (2026-12-02T00:35:42-05:00)`
+- **Hito activo:** `M3 [COMPLETADO]: Jugable en móvil y fluido` (01–04/12) · veredicto pendiente
+- **Sprint en curso:** ninguno (`S04 ★ [CERRADO]`, rama `sprint/S04-mapa-reliquias`)
+- **Fase:** `Fase 3 - S04 cerrado · compuerta M3 pendiente del veredicto`
 - **Perfil:** clojure-game
 
 ## Tareas completadas
@@ -90,5 +90,6 @@
 - [x] Cierre automático: auditoría S04 (0 P0/P1, 0 de seguridad; UX-02 bajó de P1 a P2 en la verificación); fix de UX-01 (fondo del HUD 0,82) y UX-02 (espectador en móvil) en 1 ronda; 6 P3 en backlog (QA-01, QA-02, UX-03 a UX-06). Sin revisión en vivo con Playwright MCP (no disponible en la sesión): la cubren las e2e con capturas de geometría.
 
 ## Siguiente paso inmediato
-- S04 listo para PR: el líder hace commit, push, PR y merge; después `/iterastack:itera-retro` (compuerta del M3) y el veredicto del líder. Luego, cambio de alcance de las 3 vidas (brief v1.3) antes del TDD del S05.
+- Retro S04 escrita (`docs/retro/S04.md`) y propuesta a `knowledge/` aprobada y escrita (2026-12-02). Compuerta en `docs/milestones/M3-compuerta.md`.
+- Siguiente: el líder integra el PR del S04 y el de la retro, da el veredicto con `/iterastack:itera-scope --veredicto M3 go|pivot|no-go` y etiqueta `git tag m3`. Luego `/iterastack:itera-scope --cambio "3 vidas por jugador"` (brief v1.3), `--replan` del S05 y `/iterastack:itera-scope --iniciar S05`.
 - Pendientes del líder: instalar gitleaks; instalar `@playwright/test` y Chromium en el paso 7.

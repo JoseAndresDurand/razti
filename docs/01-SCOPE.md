@@ -25,7 +25,7 @@ Días corridos. M1–M2: 17/11–24/11 (ejecutados el 17–18/11). Desde el brie
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | M1 | Motor isomórfico | 17/11–19/11 (3) | Las reglas puras del juego y del lobby corren iguales en JVM y Node, y son deterministas | S01 | `[GO]` |
 | M2 | Vertical jugable en local | 20/11–24/11 (5) | La red real (Codespaces) soporta el WebSocket y una partida completa de 4 jugadores funciona en local | S02 | `[GO]` |
-| M3 | Jugable en móvil y fluido | 01/12–04/12 (4) | 4 jugadores, al menos 1 en móvil, en al menos 2 redes, juegan con movimiento fluido, visión limitada y reliquias hasta un ganador | S04 | `[ACTIVO]` |
+| M3 | Jugable en móvil y fluido | 01/12–04/12 (4) | 4 jugadores, al menos 1 en móvil, en al menos 2 redes, juegan con movimiento fluido, visión limitada y reliquias hasta un ganador | S04 | `[COMPLETADO]` |
 | M4 | Experiencia | 05/12–08/12 (4) | La partida se siente dinámica (animaciones y sonido) y el MVP cierra sin P0/P1 y con el rendimiento objetivo | S06 | `[EN ESPERA]` |
 
 ## Compuertas de validación
@@ -57,7 +57,7 @@ Las condiciones son las del brief §9 (deterministas: las verifica un comando o 
 | S01 | 17/11–19/11 | Motor isomórfico puro y probado en JVM + Node | `config`, `campus` (`INITIAL-GRID` + `SPAWNS` con trazado aprobado), `grid`, `specs`, `engine`, `lobby` (`.cljc`); escenarios BDD 1–7 + test de convenciones del mapa; CI de GitHub Actions; `dev/assets.clj` con vista previa de la grilla; `LICENSE` (MIT) y licencia de assets (CC BY 4.0); ADR-0001 (actualizado 2026-11-17) | §2A, §4, §5 CORE, §5.1 R1–R11, §6, §8, C24, C26 | M1 | ★ | `[CERRADO]` |
 | S02 | 20/11–24/11 | Esqueleto WAN y vertical jugable en local | **Primero** esqueleto WAN (`/health` + eco WS, `.devcontainer`, prueba desde otra red); después servidor (http-kit, Sente, reitit, salas, reloj 20 Hz, seguridad §7), cliente básico (lobby, canvas con mapa limpio, sprites de jugador, bombas/explosiones/soft-blocks dibujados con código), `bots_test.clj`, `README.md`, `Dockerfile`, job de clon limpio | §2B, §2C, §3, §7, C1, C3, C21–C23, C28, C29, C30 | M2 | ★ | `[CERRADO]` |
 | S03 | 01/12–02/12 | Movimiento fluido, visión limitada y móvil | Predicción, reconciliación e interpolación (C46); cámara con zoom y visión filtrada en el servidor (C44, R19–R22); espectador (C45); controles táctiles (C43); unirse por enlace (C52) | C43–C46, C52, R19–R22 | M3 | | `[CERRADO]` |
-| S04 | 03/12–04/12 | Mapa legible, reliquias y partida WAN | Mapa con corredores generados desde la grilla y trazado revisado (C47); reliquias con semilla y distribución no uniforme (C48, C49, R12–R18); HUD (C52); e2e Playwright escritorio + móvil (gate `e2e`); partida WAN | C47–C49, C52, R12–R18, §8 esc. 8–12 y 15 | M3 | ★ | `[ACTIVO]` |
+| S04 | 03/12–04/12 | Mapa legible, reliquias y partida WAN | Mapa con corredores generados desde la grilla y trazado revisado (C47); reliquias con semilla y distribución no uniforme (C48, C49, R12–R18); HUD (C52); e2e Playwright escritorio + móvil (gate `e2e`); partida WAN | C47–C49, C52, R12–R18, §8 esc. 8–12 y 15 | M3 | ★ | `[CERRADO]` |
 | S05 | 05/12–06/12 | Animaciones, sonido y UX | Animaciones (C50); música y efectos sintetizados (C51); cuenta regresiva, avisos de conexión, resultados y ayuda de controles (C52) | C50–C52 | M4 | | `[PENDIENTE]` |
 | S06 | 07/12–08/12 | Auditoría completa y cierre del MVP | Auditoría completa (QA, seguridad, UX con verificación adversarial); Claude Security; backlog P3 de seguridad (SEC-04, SEC-05…); medición de FPS; partida WAN de cierre | §9 M4, §10 | M4 | ★ | `[PENDIENTE]` |
 
@@ -77,7 +77,7 @@ Las condiciones son las del brief §9 (deterministas: las verifica un comando o 
 - **Criterios BDD del brief que aplican:** ninguno nuevo; los escenarios 1–7 siguen en verde. La compuerta usa `bots_test.clj` y la partida manual (§9).
 - **Fuera de alcance de este hito:** predicción, reconciliación e interpolación; HUD completo; e2e de Playwright; sprites de bomba y explosión.
 
-### M3 — Jugable en móvil y fluido `[ACTIVO]`
+### M3 — Jugable en móvil y fluido `[COMPLETADO]`
 
 - **Hipótesis que valida:** con movimiento fluido, visión limitada y controles táctiles, 4 jugadores (al menos uno en móvil) en redes distintas disfrutan una partida completa en la que las reliquias cambian el curso del juego.
 - **Entregables:** S03: `prediction.cljs`, `camera.cljs`, `touch.cljs`, `shared/vision.cljc`, envío de vistas por jugador en el servidor, espectador, unirse por enlace. S04: mapa generado desde la grilla por `dev/assets.clj` y trazado revisado, `shared/rng.cljc`, `shared/relics.cljc`, semilla por partida, HUD, e2e Playwright (escritorio y móvil, gate `e2e`), informe de la partida WAN.
@@ -192,6 +192,9 @@ Desde el brief. Construir cualquiera de estos requiere una **nueva versión del 
 | 2026-12-01 | S03 `[CERRADO]`: PR #10 integrado (`41a79f4`); retro en `docs/retro/S03.md` | Cierre de sprint | Líder |
 | 2026-12-01 | Decisiones del líder: audiencia = jóvenes de 18 a 25 años de la UNSA; el correo institucional del autor se queda en `docs/brief/` | Pendientes cerrados | Líder |
 | 2026-12-01 | S04 ★ iniciado (adelantado desde el 03/12). Rama `sprint/S04-mapa-reliquias` | Plan base | Líder |
+| 2026-12-02 | Gate `e2e` (`pnpm exec playwright test`) en `AGENTS.md` y en la CI | Calidad (T36) | Líder |
+| 2026-12-02 | Decisión del líder: prioridad siguiente = música y sonidos (S05, C51) y **3 vidas por jugador** (reaparición en un lugar aleatorio con el PRNG de la semilla, sin invulnerabilidad por ahora). Las vidas son un No-Go del brief v1.2 §5 | Requiere brief v1.3, `/itera-scope --cambio` y replan del S05 | Líder (pendiente de formalizar) |
+| 2026-12-02 | S04 ★ `[CERRADO]` (commit `5aa0f09`; retro en `docs/retro/S04.md`); M3 `[COMPLETADO]`, compuerta en `docs/milestones/M3-compuerta.md` a la espera del veredicto | Cierre de sprint e hito | Líder |
 | 2026-11-30 | Pantalla completa en el móvil (checkpoint 3): se activa al primer toque de los controles y con un botón ⛶; en iPhone (sin API) se propone un manifiesto PWA para el S05 | Entra en el sprint actual (C43, bajo impacto) | Líder |
 
 ## Backlog
