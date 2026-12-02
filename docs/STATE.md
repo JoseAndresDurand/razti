@@ -91,5 +91,5 @@
 
 ## Siguiente paso inmediato
 - Retro S04 escrita (`docs/retro/S04.md`) y propuesta a `knowledge/` aprobada y escrita (2026-12-02). Compuerta en `docs/milestones/M3-compuerta.md`.
-- Veredicto M3: **Go** (2026-12-02; `docs/milestones/M3-compuerta.md`). Siguiente: el líder etiqueta `git tag m3` sobre `main@7aba99e`; cambio «3 vidas por jugador» registrado en el SCOPE (2026-12-02; R23–R26 y R11). Brief v1.3 aprobado el 2026-12-02 (`docs/brief/MVP-SCOPE-BRIEF-RAZTI-v1.3.md`). Luego: `/iterastack:itera-scope --replan` del S05 y `/iterastack:itera-scope --iniciar S05`.
+- Veredicto M3: **Go** (2026-12-02; `docs/milestones/M3-compuerta.md`). Siguiente: el líder etiqueta `git tag m3` sobre `main@7aba99e`; cambio «3 vidas por jugador» registrado en el SCOPE (2026-12-02; R23–R26 y R11). Brief v1.3 aprobado el 2026-12-02 (`docs/brief/MVP-SCOPE-BRIEF-RAZTI-v1.3.md`). Replan del M4 aprobado (2026-12-02): S05 vidas y sonido (03–04/12), S06 animaciones y UX (05–06/12), S07 ★ auditoría y cierre (07–08/12). Siguiente: `/iterastack:itera-scope --iniciar S05` y `/iterastack:itera-tdd-unify --sprint S05`.
 - Pendientes del líder: instalar gitleaks; instalar `@playwright/test` y Chromium en el paso 7.
